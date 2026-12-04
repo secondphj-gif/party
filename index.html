@@ -345,7 +345,7 @@ async function runDisplay(){
    if(v==='speed')Object.assign(S.sp,{ph:'setup',res:[0,0],got:[],turn:0,exp:null});
    if(v==='drop')Object.assign(S.drop,{ph:'setup',used:{},log:[],rv:0,r:1});break}
   case 'pracEnd':{const g=S.g;S.prac=false;S.cnt={};S.i=0;newQ();S.open=BUZZG.includes(g);if(g==='dict')S.dict={ph:'idle',res:null};if(g==='mont')Object.assign(S.mont,{ph:'setup',seq:[],i:0,last:null});if(g==='speed')Object.assign(S.sp,{ph:'setup',res:[0,0],got:[],exp:null});if(g==='drop')Object.assign(S.drop,{ph:'ready',r:1,used:{},log:[],rv:0,plast:null});tone(784,.2,.25);break}
-  case 'pen':{const k=v&&v.k,d=r1(v&&v.d);if(!P[k]||!d)return;S.score[k]=r1((S.score[k]||0)-d);S.flash={t:`${pname(k)} 벌점 ${d>0?'-':'+'}${Math.abs(d)}점`,until:now()+4500};tone(200,.4,.3);break}
+  case 'pen':{const k=v&&v.k,d=r1(v&&v.d);if(!P[k]||!d)return;S.score[k]=r1((S.score[k]||0)-d);S.flash={t:d>0?`${pname(k)} 벌점 -${d}점`:`${pname(k)} 벌점 취소 +${-d}점`,until:now()+4500};tone(d>0?200:660,.4,.3);break}
   case 'q':{if(S.prac)return;const n=len(S.g);S.i=Math.max(0,Math.min(n-1,S.i+(+v)));newQ();S.open=BUZZG.includes(S.g);if(S.g==='dict')S.dict={ph:'idle',res:null};break}
   case 'judge':{const b=S.buzz;if(!b)return;const mc=S.g==='quiz'&&IT('quiz')&&IT('quiz').o.length;
    if(v==='ok'){S.cnt[b.pid]=(S.cnt[b.pid]||0)+1;S.rev=true;S.st=3;S.open=false;tone(1046,.2,.25)}
@@ -447,7 +447,7 @@ function drawQR(url){const el=$('#qr');if(!el)return;try{if(window.qrcode){const
 function send(c,v){net.push('cmds',{c,v:v===undefined?null:v})}
 function runHost(){net.on('state',v=>{S=normS(v);render()});net.on('players',v=>{P=v||{};render()});window.renderFn=renderHost}
 let navOpen=false;
-function memberRows(){return `<div class="rows">${ids().map(k=>`<div class="row"><span class="nm">${P[k].on===false?'<span style="color:var(--sub)">○</span>':'<span style="color:var(--ok)">●</span>'} ${esc(P[k].name)}${P[k].ok?' <span style="color:var(--ok)">✓</span>':''}${P[k].hold?' <span class="note">누르는 중</span>':''}${P[k].on===false?' <span class="note">연결 끊김</span>':''}</span><span class="v" style="font-size:1rem;color:var(--sub)">${fs(S&&S.score&&S.score[k])}</span><input class="pen" type="number" inputmode="decimal" step="0.1" min="0" id="pen_${esc(k)}" placeholder="벌점" aria-label="${esc(P[k].name)} 벌점"><button class="badb" data-c="pen" data-v="${esc(k)}">벌점</button><button class="ln" data-c="kick" data-v="${esc(k)}" data-confirm="${esc(P[k].name)}님을 삭제할까요? 순위에서도 빠져요.">삭제</button></div>`).join('')||'<div class="note">아직 아무도 없어요</div>'}</div>`}document.addEventListener('toggle',e=>{if(e.target.id==='more')navOpen=e.target.open},true);
+function memberRows(){return `<div class="rows">${ids().map(k=>`<div class="row"><span class="nm">${P[k].on===false?'<span style="color:var(--sub)">○</span>':'<span style="color:var(--ok)">●</span>'} ${esc(P[k].name)}${P[k].ok?' <span style="color:var(--ok)">✓</span>':''}${P[k].hold?' <span class="note">누르는 중</span>':''}${P[k].on===false?' <span class="note">연결 끊김</span>':''}</span><span class="v" style="font-size:1rem;color:var(--sub)">${fs(S&&S.score&&S.score[k])}</span><input class="pen" type="number" inputmode="decimal" step="0.1" min="0" id="pen_${esc(k)}" placeholder="벌점" aria-label="${esc(P[k].name)} 벌점"><button class="badb" data-c="pen" data-v="${esc(k)}">벌점</button><button class="ln" data-c="penundo" data-v="${esc(k)}">되돌리기</button><button class="ln" data-c="kick" data-v="${esc(k)}" data-confirm="${esc(P[k].name)}님을 삭제할까요? 순위에서도 빠져요.">삭제</button></div>`).join('')||'<div class="note">아직 아무도 없어요</div>'}</div>`}document.addEventListener('toggle',e=>{if(e.target.id==='more')navOpen=e.target.open},true);
 function renderHost(){if(!S){$('#app').innerHTML='<div class="stage"><div class="q">큰 화면을 먼저 열어 주세요</div><div class="note">노트북에서 ?mode=display 주소를 열고 "화면 시작하기"를 눌러야 진행할 수 있어요.</div></div>';return}
  const s=S,g=s.g;let h='';
  const nav=`<div class="chips">${['lobby',...ORDER,'final','drop'].map(k=>`<button class="${(g===k||(g==='board'&&s.bf===k))?'on':''}" data-c="go" data-v="${k}" data-confirm="1">${esc((GN[k]||k).replace(/^\d\. /,''))}</button>`).join('')}</div>`;
@@ -557,7 +557,7 @@ async function onAct(b,e){const c=b.dataset.c;let v=b.dataset.v;
   if(c==='reset'){if(confirm('참가자·점수를 모두 지울까요?'))send('reset');return}
   if(v==='__pts')return send('pts',[0,1,2].map(i=>+$('#pt'+i).value||0));
   if(v==='__tpts')return send('tpts',+$('#tpts').value||0);
-  if(c==='pen'){const el=document.getElementById('pen_'+v);const d=r1(el&&el.value);if(!d)return toast('벌점을 0.1 단위로 적어 주세요');el.value='';return send('pen',{k:v,d})}
+  if(c==='pen'||c==='penundo'){const el=document.getElementById('pen_'+v);const d=Math.abs(r1(el&&el.value));if(!d)return toast('점수를 0.1 단위로 적어 주세요');el.value='';return send('pen',{k:v,d:c==='pen'?d:-d})}
   if(v==='__award'){const a={};document.querySelectorAll('[data-aw]').forEach(i=>a[i.dataset.aw]=+i.value||0);return send('award',a)}
   return send(c,v)}
  if(MODE==='player'){
