@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>왁자지껄 신나는 게임</title>
+<title>왁자1지껄 신나는 게임</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="config.js?v=1204a"></script>
@@ -164,16 +164,16 @@ const CHO=`응답하라 1988 | 드라마 | tvN '응답하라' 시리즈, 쌍문�
 취중진담 | 음악 | 전람회(김동률) | 술김에 하는 고백
 서른 즈음에 | 음악 | 김광석 | 나이를 앞둔 쓸쓸함
 아모르 파티 | 음악 | 김연자 트로트 | 라틴어로 '운명을 사랑하라'`;
-const DICT=`[웬일]로 오늘은 [왠지] 일이 [금세] 끝났다.
-몇 날 [며칠]을 [굳이] 기다릴 필요는 없어.
-[오랜만]에 만난 친구와 [설렘] 가득한 하루를 보냈다.
-내일 [봬요], 그럼 [이따가] 연락[할게요].
-[희한]하게도 그 일은 [깨끗이] 해결[됐다].
-[곰곰이] 생각해 보니 [어쭙잖은] 변명이었다.
-[얼마큼] 먹을지 모르니 [넉넉히] 준비하자.
-[설거지]를 하고 나서 [뒤치다꺼리]까지 했다.
-[그러고 나서] 우리는 [떡볶이]를 먹으러 갔다.
-[어이없게도] 그는 [일부러] 연락을 안 했다.`;
+const DICT=`김장 김치를 [담갔더니] 손이 [얼얼해서] 문도 못 [잠갔다].
+어깨에 가방을 [메고] 넥타이를 [매고] 친구 집에 [들렀다].
+그는 위험을 [무릅쓰고] [널브러진] 짐을 [일일이] 정리했다.
+[웬만하면] 내일 [봬요], 오늘은 정말 [안 돼요].
+우리가 [만난 지] 벌써 [며칠]이 지났는지 모르겠다.
+남은 [개수]가 [먹을 만큼]밖에 [안 돼서] [솔직히] 아쉬웠다.
+[얽히고설킨] 오해를 풀고 나니 마음이 [홀가분했다].
+회비를 [치르고] 나서 [설거지]와 [뒤치다꺼리]까지 도맡았다.
+[희한하게도] 그 [짜깁기] 영상은 [금세] 사람들 사이에 퍼졌다.
+비가 올 것 같은 날이면 [웬일인지] [괜스레] 마음이 [설렌다].`;
 const SPEED=`동물: 기린, 펭귄, 캥거루, 고릴라, 나무늘보, 문어, 독수리, 거북이, 하마, 코알라, 낙타, 앵무새, 미어캣, 공작새, 악어
 직업: 소방관, 치과의사, 바리스타, 경찰관, 택배기사, 마술사, 요리사, 승무원, 미용사, 사진작가, 지휘자, 수의사, 우주비행사, 프로게이머, 아나운서
 스포츠: 수영, 양궁, 펜싱, 볼링, 탁구, 역도, 컬링, 스키점프, 태권도, 서핑, 줄넘기, 골프, 클라이밍, 피겨스케이팅, 복싱
@@ -193,7 +193,7 @@ const PRAC={cho:{a:'새옹지마',c:'사자성어',d:'인생의 좋은 일과 �
  quiz:{q:'대한민국의 수도는?',a:'서울',o:[],n:'연습 문제예요'},
  dict:'[오늘]은 날씨가 [정말] 좋다.',
  face:{svg:1,f:{s:1,sh:0,h:1,hc:0,b:2,e:3,n:0,m:0,g:1,fh:0,c:1},name:'연습용 얼굴',fx:50,fy:50}};
-const NAME='왁자지껄 신나는 게임';
+const NAME='왁자1지껄 신나는 게임';
 const INTRO=[['키보드 자동 고침 끄기','받아쓰기 때 키보드가 글자를 멋대로 고쳐요. 아이폰: 설정 → 일반 → 키보드 → 자동 수정 끄기 · 갤럭시: 삼성 키보드 설정에서 자동 수정·추천 단어 끄기'],
  ['배터리 확인','20% 아래면 지금 충전기를 꽂아 주세요. 게임 중 꺼지면 다시 들어와야 해요'],
  ['화면 켜 두기','이 페이지를 닫지 말고 켜 둔 채로! 실수로 나가도 같은 이름으로 다시 들어오면 점수 그대로예요'],
@@ -202,7 +202,7 @@ const INTRO=[['키보드 자동 고침 끄기','받아쓰기 때 키보드가 �
  ['진행 순서','모든 게임은 설명 → 연습 한 판(점수 없음) → 본게임 순서예요']];
 const RULES=d=>({cho:['화면의 초성을 보고 영화·드라마·음악 제목을 맞혀요','알 것 같으면 폰의 부저! 가장 먼저 누른 사람이 답해요','틀리면 그 문제는 기회 끝, 다른 사람에게 넘어가요','사회자가 힌트를 하나씩 공개해요: ① 주제 ② ③ 디테일','맞힌 개수 1~3위가 점수를 받아요'],
  quiz:['상식 문제를 부저로 맞혀요','주관식은 틀려도 감점 없이 다른 사람에게 기회','보기가 있는 문제는 틀리거나 4초 안에 못 말하면 -1','맞힌 개수 1~3위가 점수를 받아요'],
- dict:['노트북이 문장을 읽어 줘요 (두 번까지)','제한시간 안에 폰에 들은 그대로 입력하고 제출','띄어쓰기까지 채점해요 (문장부호는 안 봐요)','문장마다 정확도만큼 점수: 98%면 0.98','합계 1~3위가 점수를 받아요'],
+ dict:['사회자가 문장을 두 번 읽어 줘요','제한시간 안에 폰에 들은 그대로 입력하고 제출','띄어쓰기까지 채점해요 (문장부호는 안 봐요)','문장마다 정확도만큼 점수: 98%면 0.98','합계 1~3위가 점수를 받아요'],
  face:['사진 일부를 아주 크게 확대해서 보여 줘요','사회자가 점점 넓게 보여 줘요','누군지 알면 부저! 틀리면 그 문제 기회 끝','맞힌 개수 1~3위가 점수를 받아요'],
  mont:['얼굴이 한 장씩 빠르게 지나가요','앞에서 나왔던 얼굴이 다시 나오면 폰의 "다시 나왔다!"','가장 먼저 누른 사람만 +1, 처음 나온 얼굴에 누르면 -1','한 장에 한 번만 누를 수 있어요','점수 1~3위가 점수를 받아요'],
  speed:['두 팀으로 나눠 번갈아 도전해요','설명하는 사람 폰에만 제시어가 떠요','말이나 몸짓으로 설명! 맞히면 "정답!", 어려우면 "패스"','시간 안에 더 많이 맞힌 팀 전원이 점수를 받아요'],
@@ -379,7 +379,7 @@ async function runDisplay(){
   case 'rulesEnd':{S.rules=false;S.open=BUZZG.includes(S.g)&&!S.rev;tone(660,.15,.2);break}
   case 'vol':{S.vol=Math.max(0,Math.min(1,+v||0));setVol();break}
   case 'voice':{S.voice=String(v||'');break}
-  case 'saytest':{say('안녕하세요. 왁자지껄 신나는 게임에 오신 것을 환영합니다.');return}
+  case 'saytest':{say('안녕하세요. 왁자1지껄 신나는 게임에 오신 것을 환영합니다.');return}
   case 'sfxtest':{fanfare();return}
   case 'pracEnd':{const g=S.g;S.prac=false;S.cnt={};S.i=0;newQ();S.open=BUZZG.includes(g);if(g==='dict')S.dict={ph:'idle',res:null};if(g==='mont')Object.assign(S.mont,{ph:'setup',seq:[],i:0,last:null});if(g==='speed')Object.assign(S.sp,{ph:'setup',res:[0,0],got:[],exp:null});if(g==='drop')Object.assign(S.drop,{ph:'ready',r:1,used:{},log:[],rv:0,plast:null});tone(784,.2,.25);break}
   case 'pen':{const k=v&&v.k,d=r1(v&&v.d);if(!P[k]||!d)return;S.score[k]=r1((S.score[k]||0)-d);S.flash={t:d>0?`${pname(k)} 벌점 -${d}점`:`${pname(k)} 벌점 취소 +${-d}점`,until:now()+4500};tone(d>0?200:660,.4,.3);break}
@@ -437,7 +437,7 @@ async function runDisplay(){
  window.renderFn=renderDisplay;save()}
 
 function renderDisplay(){const s=S;let h='';const g=s.g;
- const head=`<div class="top"><div class="logo">왁자지껄 신나는 게임</div><span class="chip">${esc(GN[g]||'')}</span><span class="chip">참가자 ${ids().length}명</span>${s.prac&&g!=='lobby'?'<span class="chip pr">연습 중 · 점수 없음</span>':''}${MOCK?'<span class="chip">테스트 모드</span>':''}</div>`;
+ const head=`<div class="top"><div class="logo">왁자1지껄 신나는 게임</div><span class="chip">${esc(GN[g]||'')}</span><span class="chip">참가자 ${ids().length}명</span>${s.prac&&g!=='lobby'?'<span class="chip pr">연습 중 · 점수 없음</span>':''}${MOCK?'<span class="chip">테스트 모드</span>':''}</div>`;
  const bz=s.buzz?`<div class="banner"><span>${esc(pname(s.buzz.pid))}</span>${g==='quiz'&&IT('quiz')&&IT('quiz').o.length&&!s.rev?`<small>4초 안에! <span data-cd="${s.buzz.until}"></span></small>`:'<small>먼저 눌렀어요!</small>'}</div>`:(s.open?'<div class="note c">부저 열림 — 폰에서 누르세요!</div>':'');
  if(g==='lobby'){const url=location.origin+location.pathname+(MOCK?'?mock':'');
   h=`<div class="stage"><div class="lobby"><div class="rows"><div class="qr" id="qr"></div><div class="url">${esc(url)}</div></div>
@@ -501,7 +501,7 @@ function renderHost(){if(!S){$('#app').innerHTML='<div class="stage"><div class=
  if(g==='quiz'){const it=IT('quiz');h=`<div class="meta"><span>상식 ${QN('quiz')} · ${it.o.length?'객관식':'주관식'}</span></div><div class="note">${esc(it.q)}</div><div class="q">${esc(it.a)}</div>${it.n?`<div class="note">${esc(it.n)}</div>`:''}${bzCtl()}${qnav(D.quiz.length)}${cntLine()}${endBtn}`}
  if(g==='face'){const f=IT('face');h=f?`<div class="meta"><span>인물 ${QN('face')}</span><span>확대 ${s.st+1}/4단계</span></div><div class="q">${esc(f.name)}</div>${bzCtl()}<div class="ctrl">${B('wide','더 넓게 보기','ln','',s.st>=3)}</div>${qnav(D.face.length)}${cntLine()}${endBtn}`:'<div class="q">photos.js에 인물 사진이 없어요</div>'+endBtn}
  if(g==='dict'){const t=IT('dict'),dd=s.dict;h=`<div class="meta"><span>받아쓰기 ${QN('dict')}</span>${TM()}</div><div class="q">${esc(t).replace(/\[(.+?)\]/g,'<mark>$1</mark>')}</div>
-  <div class="ctrl">${B('read','읽어 주기','p','n')}${B('read','느리게 한 번 더','ln','slow')}</div>
+  <div class="warn">이 문장을 또박또박 두 번 읽어 주세요. 띄어 읽는 곳은 실제 띄어쓰기대로!</div>
   <div class="ctrl">${dd.ph==='idle'?B('dstart','작성 시작 (40초)','p',40)+B('dstart','60초','ln',60):dd.ph==='write'?B('dgrade','지금 마감하고 채점','badb'):'<div class="note">채점 완료 · '+(Object.keys(dd.res||{}).map(k=>esc(pname(k))+' '+Math.round((dd.res[k].acc??0)*100)+'%').join(', ')||'제출 없음')+'</div>'}</div>
   ${s.prac?'':`<div class="ctrl">${B('q','◀ 이전','ln',-1,s.i<=0)}${B('q','다음 문장 ▶','ln',1,s.i>=D.dict.length-1)}</div>`}${cntLine()}${endBtn}`}
  if(g==='mont'){const m=s.mont,np=montPhotos().length;
@@ -541,7 +541,7 @@ function renderHost(){if(!S){$('#app').innerHTML='<div class="stage"><div class=
   else h=`<div class="q">결과 공개 ${d.rv}/${d.log.length}</div><div class="ctrl">${B('drv','한 판씩 공개','p','',d.rv>=d.log.length)}</div>`}
  if(s.rules&&RULES(s.drop)[g])h=`<div class="q">${esc(GN[g])} · 설명</div><div class="note">큰 화면과 폰에 게임 방법이 떠 있어요. 읽어 준 다음 연습으로 넘어가요.</div><ol class="rules" style="font-size:1rem">${RULES(s.drop)[g].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="ctrl">${B('rulesEnd','설명 끝 → 연습 시작','p')}</div>`;
  const vopts=(VLIST||[]).map(n=>`<option value="${esc(n)}"${n===s.voice?' selected':''}>${esc(n)}</option>`).join('');
- const sound=`<div class="lab">소리</div><div class="row" style="background:none;padding:0"><span class="nm" style="min-width:3em">볼륨</span><input type="range" id="vol" min="0" max="100" step="5" value="${Math.round((s.vol??.8)*100)}" style="flex:1;padding:0"><span class="note">${Math.round((s.vol??.8)*100)}</span></div><div class="ctrl">${B('sfxtest','효과음 테스트','ln')}${B('saytest','목소리 미리 듣기','ln')}</div><div class="lab">받아쓰기 목소리 (큰 화면 노트북에 있는 목소리)</div><select id="voice" style="font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);width:100%"><option value="">자동 (가장 자연스러운 목소리)</option>${vopts}</select><div class="note">아나운서 같은 목소리는 큰 화면을 마이크로소프트 엣지로 열면 'Natural'이 붙은 목소리로 고를 수 있어요.</div>`;
+ const sound=`<div class="lab">소리</div><div class="row" style="background:none;padding:0"><span class="nm" style="min-width:3em">볼륨</span><input type="range" id="vol" min="0" max="100" step="5" value="${Math.round((s.vol??.8)*100)}" style="flex:1;padding:0"><span class="note">${Math.round((s.vol??.8)*100)}</span></div><div class="ctrl">${B('sfxtest','효과음 테스트','ln')}</div>`;
  $('#app').innerHTML=`<div class="top"><div class="logo">사회자</div><span class="chip">${esc(GN[g]||'')}</span>${MOCK?'<span class="chip">테스트 모드</span>':''}</div><div class="stage">${h}</div><details id="more" style="margin-top:12px"${navOpen?" open":""}><summary style="cursor:pointer;font-weight:700">참가자 관리 · 게임 바로 이동 · 기타</summary><div class="stage" style="min-height:0;margin-top:8px"><div class="lab">참가자 ${ids().length}명 (● 접속 ○ 끊김 ✓ 연결 확인)</div>${memberRows()}<div class="note">실수로 나간 친구는 같은 이름을 다시 넣으면 점수 그대로 들어와요 (연결이 끊긴 이름만). 집에 간 친구는 삭제하면 돼요.</div>${sound}<div class="lab">게임 바로 이동</div>${nav}<div class="ctrl">${B('reset','전체 초기화 (참가자·점수 모두 삭제)','badb','',false)}</div></div></details>`;tickUI()}
 
 // ============ 참가자 폰 ============
@@ -558,7 +558,7 @@ function runPlayer(){ME=LS.get('pg_me_'+ROOM+SLOT,null);
 function renderPlayer(){
  const joined=ME&&P[ME.id]&&P[ME.id].name;if(!joined){if(ME&&ids().length&&!joined){ME=null;LS.set('pg_me_'+ROOM+SLOT,null)}
   if(document.activeElement&&document.activeElement.id==='nm')return;
-  $('#app').innerHTML=`<div class="stage"><div class="q">왁자지껄 신나는 게임 입장</div><div class="note">게임 중 화면에 표시될 이름을 적어 주세요.</div><input id="nm" maxlength="10" placeholder="이름" autocomplete="off" enterkeyhint="go"><button class="p" data-c="join">입장하기</button></div>`;return}
+  $('#app').innerHTML=`<div class="stage"><div class="q">왁자1지껄 신나는 게임 입장</div><div class="note">게임 중 화면에 표시될 이름을 적어 주세요.</div><input id="nm" maxlength="10" placeholder="이름" autocomplete="off" enterkeyhint="go"><button class="p" data-c="join">입장하기</button></div>`;return}
  const s=S;const me=ME.id,myScore=(s&&s.score&&s.score[me])||0;let h='';
  const head=`<div class="top"><div class="logo">${esc(P[me].name)}</div>${s&&s.prac&&s.g!=='lobby'?'<span class="chip pr">연습</span>':''}<span class="chip">${fs(myScore)}</span></div>`;
  if(!s||s.g==='lobby')h=`<div class="q c">입장 완료!</div><div class="note c">버튼을 꾹 누르고 있으면 큰 화면에 내 이름이 켜져요</div><button class="buzz hold${HOLD?' on':''}" data-hold="1">${HOLD?'연결됨!':'꾹 누르기'}<small>${HOLD?'큰 화면에서 내 이름 확인':P[me].ok?'확인 완료 · 다시 눌러도 돼요':'연결 확인'}</small></button><div class="note c">이 화면을 켜 둔 채로 기다려 주세요</div>`;
