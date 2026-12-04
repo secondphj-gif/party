@@ -60,12 +60,15 @@ html:not(.disp) .mframe{width:min(100%,36vh)}
 .dgrid .stage{container-type:inline-size}
 .side{display:flex;flex-direction:column;gap:.7vw}
 .pc{background:#fff;color:var(--ink);border-radius:14px;padding:.55em .8em;display:flex;flex-direction:column;box-shadow:0 5px 0 var(--bg2)}
-.pc .pn{font-weight:900;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc .ps{font-family:"Black Han Sans";font-size:2rem;color:var(--acc);line-height:1.1}.pc.off{opacity:.5}
+.pc .pn{font-weight:900;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc .ps{font-family:"Black Han Sans";font-size:clamp(1rem,1.7vw,2rem);color:var(--acc);line-height:1.1;white-space:nowrap}.pc.off{opacity:.5}
 .chip.pr{background:var(--gold);color:var(--ink)}
 .hints{display:flex;flex-direction:column;gap:10px;align-items:center}
 .hint1{font-family:"Black Han Sans";font-size:clamp(1.8rem,5cqw,3.4rem);background:var(--acc);color:#fff;border-radius:18px;padding:.25em .9em;text-align:center}
 .hints .hintd{font-size:clamp(1.2rem,3cqw,2rem);width:100%}
-.chot{letter-spacing:.06em;text-wrap:balance}
+.chot{letter-spacing:.06em;text-wrap:balance;word-break:break-all;overflow-wrap:anywhere}
+.ring{position:relative;width:min(16cqw,110px);aspect-ratio:1;margin:6px auto 0}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:5}.ring .rb{stroke:var(--line)}.ring .rf{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:0}
+.ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans";font-size:clamp(1.2rem,3.5cqw,2rem);color:var(--acc)}
+.pc .ps.gp{color:var(--ink)}
 .rows.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rows.two .row{padding:6px 12px}
 .fsvg{width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1)}.fsvg svg{width:100%;height:100%;display:block}
 .flash{position:fixed;left:50%;top:3vh;transform:translateX(-50%);background:var(--bad);color:#fff;font-family:"Black Han Sans";font-size:clamp(1.6rem,3vw,3rem);padding:.3em 1em;border-radius:18px;z-index:10;box-shadow:0 8px 0 #8f1030}
@@ -122,100 +125,103 @@ if(MODE==='display')document.documentElement.classList.add('disp');
 if(MODE!=='player'&&Q.get('key')!==HKEY){$('#app').innerHTML='<div class="stage"><div class="q">주소의 key가 맞지 않아요</div><div class="note">config.js의 hostKey와 같은지 확인해 주세요.</div></div>';return}
 
 // ---------- 문제 ----------
-const QUIZ=`태양계에서 가장 큰 행성은? | 목성
-훈민정음이 반포된 해는? | 1446년 | | 창제는 1443년, 반포는 1446년
-오천원권 지폐에 그려진 인물은? | 이이(율곡) | | 천원권 이황, 만원권 세종대왕, 오만원권 신사임당
-호주의 수도는? | 캔버라 | | 시드니 아님!
-캐나다의 수도는? | 오타와
-올림픽 오륜기에 없는 색은? | 보라 | 파랑/노랑/초록/보라 | 오륜의 색: 파랑·노랑·검정·초록·빨강
-표준 피아노의 건반 수는? | 88개
-사랑니까지 포함한 성인의 영구치 개수는? | 32개
-오징어의 다리(팔 포함)는 몇 개? | 10개 | | 문어는 8개
-원소 기호 Au는 어떤 원소? | 금
-셰익스피어의 4대 비극이 아닌 것은? | 로미오와 줄리엣 | 햄릿/오셀로/로미오와 줄리엣/맥베스 | 4대 비극: 햄릿·오셀로·리어왕·맥베스
-바둑판의 가로줄은 몇 줄? | 19줄
-'어린 왕자'를 쓴 작가는? | 생텍쥐페리
-성인의 뼈는 대략 몇 개? | 206개
-대한민국의 광역시는 모두 몇 곳? | 6곳 | | 부산·대구·인천·광주·대전·울산 (특별시·특별자치시 제외)
-빛의 삼원색이 아닌 것은? | 노랑 | 빨강/초록/파랑/노랑 | 빛의 삼원색: 빨강·초록·파랑
-1마일은 약 몇 km? | 약 1.6km
-'모나리자'를 그린 화가는? | 레오나르도 다빈치
-내장 기관 중 가장 무거운 것은? | 간
-남한에서 가장 높은 산은? | 한라산 | | 높이 1,947m
-한국인 최초의 우주인은? | 이소연 | | 2008년 국제우주정거장 방문
-지구에서 가장 넓은 대양은? | 태평양`;
-const CHO=`응답하라 1988 | 드라마 | tvN '응답하라' 시리즈, 쌍문동 골목 이웃들 | 덕선이와 골목 친구 다섯
-이상한 변호사 우영우 | 드라마 | 자폐 스펙트럼을 가진 신입 변호사 | 고래를 좋아하고, 이름이 앞뒤로 똑같다
-사랑의 불시착 | 드라마 | 패러글라이딩 사고로 북한에 떨어진 재벌 상속녀 | 현빈·손예진
-슬기로운 의사생활 | 드라마 | 병원 + 밴드 하는 의대 동기 다섯 명 | 조정석이 부른 OST '아로하'
-이태원 클라쓰 | 드라마 | 웹툰 원작, 복수와 창업 이야기 | 주인공 박새로이의 가게 '단밤'
-첫눈처럼 너에게 가겠다 | 음악 | 드라마 '도깨비' OST | 에일리
-기생충 | 영화 | 봉준호 감독 | 아카데미 작품상, 반지하 가족
-헤어질 결심 | 영화 | 박찬욱 감독, 형사와 사건 관련 여인 | 칸 영화제 감독상
-범죄도시 | 영화 | 마동석 주연 형사 액션 시리즈 | "진실의 방으로"
-극한직업 | 영화 | 마약반 형사들이 치킨집으로 위장 창업 | "지금까지 이런 맛은 없었다"
-서울의 봄 | 영화 | 1979년 12·12 군사반란 | 황정민·정우성
-7번방의 선물 | 영화 | 교도소 방 번호가 제목에 | 류승룡, 아빠와 딸
-해리 포터와 마법사의 돌 | 영화 | 시리즈 첫 편 | 호그와트, 9와 3/4 승강장
-어벤져스: 엔드게임 | 영화 | 마블 히어로 총집합 | "I love you 3000"
-사건의 지평선 | 음악 | 윤하 노래 | 역주행으로 유명한 곡
-밤양갱 | 음악 | 비비(BIBI) 노래 | 장기하가 만든 곡, 간식 이름
-벚꽃 엔딩 | 음악 | 버스커 버스커 | 봄마다 차트에 돌아와서 '벚꽃 연금'
-취중진담 | 음악 | 전람회(김동률) | 술김에 하는 고백
-서른 즈음에 | 음악 | 김광석 | 나이를 앞둔 쓸쓸함
-아모르 파티 | 음악 | 김연자 트로트 | 라틴어로 '운명을 사랑하라'`;
-const DICT=`김장 김치를 [담갔더니] 손이 [얼얼해서] 문도 못 [잠갔다].
-어깨에 가방을 [메고] 넥타이를 [매고] 친구 집에 [들렀다].
-그는 위험을 [무릅쓰고] [널브러진] 짐을 [일일이] 정리했다.
-[웬만하면] 내일 [봬요], 오늘은 정말 [안 돼요].
-우리가 [만난 지] 벌써 [며칠]이 지났는지 모르겠다.
-남은 [개수]가 [먹을 만큼]밖에 [안 돼서] [솔직히] 아쉬웠다.
-[얽히고설킨] 오해를 풀고 나니 마음이 [홀가분했다].
-회비를 [치르고] 나서 [설거지]와 [뒤치다꺼리]까지 도맡았다.
-[희한하게도] 그 [짜깁기] 영상은 [금세] 사람들 사이에 퍼졌다.
-비가 올 것 같은 날이면 [웬일인지] [괜스레] 마음이 [설렌다].`;
-const SPEED=`동물: 기린, 펭귄, 캥거루, 고릴라, 나무늘보, 문어, 독수리, 거북이, 하마, 코알라, 낙타, 앵무새, 미어캣, 공작새, 악어
-직업: 소방관, 치과의사, 바리스타, 경찰관, 택배기사, 마술사, 요리사, 승무원, 미용사, 사진작가, 지휘자, 수의사, 우주비행사, 프로게이머, 아나운서
+const QUIZ=`튀르키예의 수도는? | 앙카라 | 이스탄불은 아니에요
+표준 피아노의 건반 수는? | 88개 | 60보단 커요 | 건강 | 올림픽
+태극기 네 모서리에 있는 괘 이름 네 가지는? | 건·곤·감·리 | 하늘·땅·물·불을 뜻해요 | ㄱ·ㄱ·ㄱ·ㄹ | 건·곤·ㄱ·ㄹ
+사랑니까지 포함한 성인의 영구치 개수는? | 32개 | 한 달 날수보다 조금 많아요 | 30보다 커요 | 짝수예요
+스위스의 수도는? | 베른 | 곰이 상징인 도시
+올림픽 오륜기에 들어가는 색 다섯 가지는? | 파랑·노랑·검정·초록·빨강 | 신호등 색은 다 들어 있어요 | 흰 바탕 위 고리 다섯 개 | ㅍㄹ·ㄴㄹ·ㄱㅈ·ㅊㄹ·ㅃㄱ
+오천원권 지폐에 그려진 인물은? | 율곡 이이 | 오만원권 인물의 아들
+숭례문의 다른 이름은? | 남대문 | 2008년에 큰 불이 났어요
+바둑판의 가로줄은 몇 줄? | 19줄 | 흑과 백의 전쟁터 | 10보다 커요 | 20에서 하나 빼면
+오대양 다섯 개를 모두 말하면? | 태평양·대서양·인도양·북극해·남극해 | 지구 표면의 약 70% | 가장 넓은 건 태평양 | ㅌㅍㅇ·ㄷㅅㅇ·ㅇㄷㅇ·ㅂㄱㅎ·ㄴㄱㅎ
+뉴질랜드의 수도는? | 웰링턴 | 바람의 도시
+원소 기호 Au는 어떤 원소? | 금 | 올림픽 1등 | 반지·목걸이 | ㄱ
+내장 기관 중 가장 무거운 것은? | 간 | 술 마신 다음 날 제일 고생 | 해독 담당 | ㄱ
+대한민국의 광역시는 모두 몇 곳? | 6곳 | 부산도 그중 하나 | 5보다 많아요 | 부산·대구·인천·광주·대전·○○ | 특별시·특별자치시 제외
+지구에서 가장 가까운 별은? | 태양 | 밤에는 안 보여요
+육대주 여섯 개를 모두 말하면? | 아시아·유럽·아프리카·북아메리카·남아메리카·오세아니아 | 우리는 그중 한 곳에 살아요 | 아메리카는 둘로 나눠요 | ㅇㅅㅇ·ㅇㄹ·ㅇㅍㄹㅋ·ㅂㅇㅁㄹㅋ·ㄴㅇㅁㄹㅋ·ㅇㅅㅇㄴㅇ
+빛의 삼원색 세 가지는? | 빨강·초록·파랑 | 모니터를 확대하면 보여요 | RGB | ㅃㄱ·ㅊㄹ·ㅍㄹ
+남한에서 가장 높은 산은? | 한라산 | 꼭대기에 백록담 | | | 높이 1,947m
+훈민정음이 반포된 해는? | 1446년 | 세종대왕 | 1400년대 | 144○년 | 창제는 1443년
+사람 몸에서 가장 큰 뼈는? | 넙다리뼈(대퇴골) | 걷고 뛸 때 가장 바빠요 | 허벅지 | ㄴㄷㄹㅃ · ㄷㅌㄱ`;
+const CHO=`낮말은 새가 듣고 밤말은 쥐가 듣는다 | 속담 | 비밀은 생각보다 쉽게 새어 나가요 | 동물 두 마리가 등장해요
+이상한 변호사 우영우 | 드라마 | 법정이 주 무대예요 | 주인공 이름은 거꾸로 읽어도 똑같아요
+해리 포터와 마법사의 돌 | 영화 | 긴 시리즈의 첫걸음 | 이마에 번개 모양 흉터
+원숭이도 나무에서 떨어진다 | 속담 | 전문가도 가끔은 | 높은 곳에서 동물이 실수해요
+첫눈처럼 너에게 가겠다 | 노래 | 겨울과 약속에 관한 노래 | 도깨비가 나오는 드라마에 흘러나와요
+응답하라 1988 | 드라마 | 골목길 이웃들의 이야기 | 서울 올림픽이 열리던 해 | 응답하라 일구팔팔
+기생충 | 영화 | 계단이 유난히 많이 나와요 | 반지하, 그리고 아카데미
+소 잃고 외양간 고친다 | 속담 | 늦어도 너무 늦은 대비 | 집이 텅 빈 다음에 문을 고쳐요
+사랑의 불시착 | 드라마 | 바람이 사람을 국경 너머로 데려가요 | 패러글라이딩
+세 살 버릇 여든까지 간다 | 속담 | 어릴 때 습관 | 나이 두 개가 나와요
+사건의 지평선 | 노래 | 우주 용어가 제목이에요 | 블랙홀의 경계
+7번방의 선물 | 영화 | 아빠와 딸, 눈물 주의 | 교도소 | 칠번방의 선물
+백지장도 맞들면 낫다 | 속담 | 혼자보다는 둘 | 종이 한 장 이야기
+슬기로운 의사생활 | 드라마 | 흰 가운이 많이 보여요 | 다섯 친구가 밴드도 해요
+벚꽃 엔딩 | 노래 | 봄마다 다시 들려와요 | 버스커 버스커
+서울의 봄 | 영화 | 도시와 계절이 제목이에요 | 1979년 겨울에 있었던 일
+고래 싸움에 새우 등 터진다 | 속담 | 큰 싸움에 작은 쪽이 다쳐요 | 바다 생물 두 종류
+어벤져스 엔드게임 | 영화 | 영웅들이 총집합 | 손가락을 튕기면 절반이 사라져요
+밤양갱 | 노래 | 달콤한 간식이 제목이에요 | 비비(BIBI)가 불렀어요
+극한직업 | 영화 | 잠복 수사 중에 가게를 차려요 | 치킨`;
+const DICT=`[웬일인지] [오랜만에] 만난 친구가 [얼마큼] 기다렸냐며 [괜스레] 투덜댔다.
+그는 [어쭙잖은] 변명을 늘어놓다가 결국 [뒤치다꺼리]까지 [떠맡았다].
+어깨에 가방을 [메고] 넥타이를 [매고] [오랫동안] 못 본 친척 집에 [들렀다].
+위험을 [무릅쓰고] [널브러진] 짐을 [일일이] 치우느라 녹초가 [됐다].
+우리가 처음 [만난 지] [사흘 만에] [안절부절못하던] 그가 먼저 연락을 했다.
+[먹을 만큼만] 덜었는데도 남은 [개수]가 생각보다 많아서 [어이없었다].
+[얽히고설킨] 오해가 [풀리고 나니] 비로소 마음이 [홀가분해졌다].
+[희한하게도] 그 [짜깁기] 영상은 [하루 만에] 수십만 명이 봤다.
+[삼가] [말씀드리건대] 이번 일은 결코 그냥 [넘어갈 수] 없습니다.
+김장 김치를 [담갔더니] 손이 [얼얼해서] [하마터면] 문도 못 [잠글 뻔했다].`;
+const SPEED=`동물: 기린, 펭귄, 캥거루, 고릴라, 나무늘보, 문어, 독수리, 거북이, 하마, 코알라, 낙타, 앵무새, 공작새, 악어, 원숭이
+직업: 소방관, 치과의사, 바리스타, 경찰관, 택배기사, 마술사, 요리사, 승무원, 미용사, 사진작가, 지휘자, 우주비행사, 프로게이머, 가수, 군인
 스포츠: 수영, 양궁, 펜싱, 볼링, 탁구, 역도, 컬링, 스키점프, 태권도, 서핑, 줄넘기, 골프, 클라이밍, 피겨스케이팅, 복싱
-일상 행동: 양치질, 라면 끓이기, 셀카 찍기, 빨래 개기, 지각해서 뛰기, 모기 잡기, 노래방 탬버린, 엘리베이터 기다리기, 김장하기, 다림질, 머리 감기, 출근길 지하철, 하품하기, 선크림 바르기, 졸면서 수업 듣기
-물건: 우산, 선풍기, 드라이기, 리모컨, 압력밥솥, 손톱깎이, 지우개, 망원경, 청소기, 자물쇠, 젓가락, 체온계, 거울, 캐리어, 쓰레받기`;
+일상 행동: 양치질, 라면 끓이기, 셀카 찍기, 빨래 개기, 지각해서 뛰기, 모기 잡기, 노래방 탬버린, 엘리베이터 기다리기, 다림질, 머리 감기, 출근길 지하철, 하품하기, 선크림 바르기, 졸면서 수업 듣기, 설거지
+물건: 우산, 선풍기, 드라이기, 리모컨, 압력밥솥, 손톱깎이, 망원경, 청소기, 자물쇠, 젓가락, 거울, 캐리어, 쓰레받기, 가위, 휴대폰
+감정: 기쁨, 슬픔, 분노, 놀람, 부끄러움, 질투, 감동, 짜증, 설렘, 무서움, 지루함, 억울함, 뿌듯함, 당황, 후회`;
 const lines=t=>t.split('\n').map(s=>s.trim()).filter(Boolean);
 const D={
- quiz:lines(QUIZ).map(l=>{const p=l.split('|').map(s=>s.trim());return{q:p[0],a:p[1],o:(p[2]||'').split('/').map(s=>s.trim()).filter(Boolean),n:p[3]||''}}),
- cho:lines(CHO).map(l=>{const p=l.split('|').map(s=>s.trim());return{a:p[0],c:p[1]||'',d:p[2]||'',e:p[3]||''}}),
+ quiz:lines(QUIZ).map(l=>{const p=l.split('|').map(s=>s.trim());return{q:p[0],a:p[1]||'',o:[],h1:p[2]||'',h2:p[3]||'',h3:p[4]||'',n:p[5]||''}}),
+ cho:lines(CHO).map(l=>{const p=l.split('|').map(s=>s.trim());return{a:p[0],c:p[1]||'',d:p[2]||'',e:p[3]||'',r:p[4]||''}}),
  dict:lines(DICT),
  speed:lines(SPEED).map(l=>{const i=l.indexOf(':');return{c:l.slice(0,i).trim(),w:l.slice(i+1).split(',').map(s=>s.trim()).filter(Boolean)}}),
  face:(PH.face||[]).filter(f=>f&&f.src)
 };
 const ORDER=['cho','quiz','dict','face','mont','speed'];
 // 연습판 (점수에 안 들어가요)
-const PRAC={cho:{a:'새옹지마',c:'사자성어',d:'인생의 좋은 일과 나쁜 일은 미리 알 수 없다',e:'변방 노인의 말(馬) 이야기'},
- quiz:{q:'대한민국의 수도는?',a:'서울',o:[],n:'연습 문제예요'},
+const PRAC={cho:{a:'가는 말이 고와야 오는 말이 곱다',c:'속담',d:'말에 관한 이야기',e:'내가 먼저 고와야',r:''},
+ quiz:{q:'대한민국의 수도는?',a:'서울',o:[],h1:'한강이 흘러요',h2:'',h3:'',n:'연습 문제예요'},
  dict:'[오늘]은 날씨가 [정말] 좋다.',
  face:{svg:1,f:{s:1,sh:0,h:1,hc:0,b:2,e:3,n:0,m:0,g:1,fh:0,c:1},name:'연습용 얼굴',fx:50,fy:50}};
 const NAME='왁자1지껄 신나는 게임';
 const INTRO=[['키보드 자동 고침 끄기','받아쓰기 때 키보드가 글자를 멋대로 고쳐요. 아이폰: 설정 → 일반 → 키보드 → 자동 수정 끄기 · 갤럭시: 삼성 키보드 설정에서 자동 수정·추천 단어 끄기'],
  ['배터리 확인','20% 아래면 지금 충전기를 꽂아 주세요. 게임 중 꺼지면 다시 들어와야 해요'],
- ['화면 켜 두기','이 페이지를 닫지 말고 켜 둔 채로! 실수로 나가도 같은 이름으로 다시 들어오면 점수 그대로예요'],
+ ['화면 켜 두기','이 페이지를 닫지 말고 켜 둔 채로! 실수로 나가도 같은 이름으로 다시 들어오면 기록 그대로예요'],
  ['부저는 빠른 사람이 임자','손가락이 닿는 순간 눌려요. 틀리면 그 문제는 기회가 다른 사람에게 넘어가요'],
- ['점수','게임마다 1~3위가 3·2·1점, 팀전은 이긴 팀 전원. 양옆 점수판이 내 총점이에요. 사회자는 벌점을 줄 수 있어요'],
- ['진행 순서','모든 게임은 설명 → 연습 한 판(점수 없음) → 본게임 순서예요']];
-const RULES=d=>({cho:['화면의 초성을 보고 영화·드라마·음악 제목을 맞혀요','알 것 같으면 폰의 부저! 가장 먼저 누른 사람이 답해요','틀리면 그 문제는 기회 끝, 다른 사람에게 넘어가요','사회자가 힌트를 하나씩 공개해요: ① 주제 ② ③ 디테일','맞힌 개수 1~3위가 점수를 받아요'],
- quiz:['상식 문제를 부저로 맞혀요','주관식은 틀려도 감점 없이 다른 사람에게 기회','보기가 있는 문제는 틀리거나 4초 안에 못 말하면 -1','맞힌 개수 1~3위가 점수를 받아요'],
- dict:['사회자가 문장을 두 번 읽어 줘요','제한시간 안에 폰에 들은 그대로 입력하고 제출','띄어쓰기까지 채점해요 (문장부호는 안 봐요)','문장마다 정확도만큼 점수: 98%면 0.98','합계 1~3위가 점수를 받아요'],
- face:['사진 일부를 아주 크게 확대해서 보여 줘요','사회자가 점점 넓게 보여 줘요','누군지 알면 부저! 틀리면 그 문제 기회 끝','맞힌 개수 1~3위가 점수를 받아요'],
- mont:['얼굴이 한 장씩 빠르게 지나가요','앞에서 나왔던 얼굴이 다시 나오면 폰의 "다시 나왔다!"','가장 먼저 누른 사람만 +1, 처음 나온 얼굴에 누르면 -1','한 장에 한 번만 누를 수 있어요','점수 1~3위가 점수를 받아요'],
- speed:['두 팀으로 나눠 번갈아 도전해요','설명하는 사람 폰에만 제시어가 떠요','말이나 몸짓으로 설명! 맞히면 "정답!", 어려우면 "패스"','시간 안에 더 많이 맞힌 팀 전원이 점수를 받아요'],
- drop:[`금액이 ${won(d.max)}부터 ${won(d.step)}씩 내려가요`,`원하는 순간 폰의 "지금 누르기"! (${d.rounds}판 통틀어 딱 1번)`,'한 판에서 가장 늦게 누른 사람만 그 금액을 가져가요','먼저 누른 사람은 기회만 날려요','누가 얼마를 가져갔는지는 마지막에 공개!']});
+ ['포인트','게임마다 순위를 매겨 1~3위가 포인트를 받아요 (팀전은 이긴 팀 전원). 멋진 혁준이가 벌점을 줄 수도 있어요'],
+ ['진행 순서','게임마다 설명 → 연습 한 판 → 본게임 순서예요']];
+const RULES=d=>({cho:['화면에 나온 초성을 보고 정답을 맞혀요 (띄어쓰기 없이 나와요)','알 것 같으면 폰의 부저! 가장 먼저 누른 사람이 답해요','틀리면 그 문제는 기회 끝, 다른 사람에게 넘어가요','멋진 혁준이가 힌트를 하나씩 공개해요','맞힌 개수 1~3위가 3·2·1포인트'],
+ quiz:['상식 문제를 부저로 맞혀요 (전부 주관식)','틀리면 그 문제는 기회 끝, 다른 사람에게 넘어가요','멋진 혁준이가 힌트를 하나씩 공개해요','맞힌 개수 1~3위가 3·2·1포인트'],
+ dict:['문장을 두 번 읽어 줘요','제한시간 안에 폰에 들은 그대로 입력하고 제출','띄어쓰기까지 채점해요 (마침표·기호는 안 봐요)','문장마다 정확도만큼 개수: 98%면 0.98개','합계 1~3위가 3·2·1포인트'],
+ face:['사진 일부를 아주 크게 확대해서 보여 줘요','멋진 혁준이가 점점 넓게 보여 줘요','누군지 알면 부저! 틀리면 그 문제 기회 끝','맞힌 개수 1~3위가 3·2·1포인트'],
+ mont:['주의! 아주아주 어려운 게임이에요','얼굴이 한 장씩 지나가요. 앞에서 나왔던 얼굴이 다시 나오면 폰의 "다시 나왔다!"','다시 나온 얼굴마다 가장 먼저 누른 사람이 +1개 (게임은 끝까지 계속돼요)','처음 나온 얼굴에 누르면 -1개, 한 장에 한 번만 누를 수 있어요','어려운 만큼 1~3위가 5·4·3포인트!'],
+ speed:['두 팀으로 나눠 번갈아 도전해요','설명하는 사람 폰과 상대 팀 폰에 제시어가 떠요 (상대 팀은 쉿!)','말이나 몸짓으로 설명! 맞히면 "정답!", 어려우면 "패스"','시간 안에 더 많이 맞힌 팀 전원이 포인트를 받아요'],
+ drop:[`금액이 ${won(d.max)}부터 ${won(d.step)}씩 내려가요`,`원하는 순간 폰의 "지금 누르기"! (${d.rounds}판 통틀어 딱 1번)`,'한 판에서 가장 늦게 누른 사람만 그 금액을 가져가요','먼저 누른 사람은 기회만 날려요','누른 뒤에도 끝까지 안 누른 척 해 주세요!','누가 얼마를 가져갔는지는 마지막에 공개!']});
 const lev=(a,b)=>{a=[...a];b=[...b];const m=a.length,n=b.length;let pr=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu}return pr[n]};
 const dnorm=s=>String(s||'').replace(/[\[\]]/g,'').replace(/[.,!?~'"“”‘’·…\-]/g,'').replace(/\s+/g,' ').trim();
 const accOf=(inp,ans)=>{const a=dnorm(ans),b=dnorm(inp);if(!a.length)return 0;return Math.max(0,Math.round((1-lev(b,a)/[...a].length)*100)/100)};
 const r2=n=>Math.round((Number(n)||0)*100)/100;
 const IT=g=>S&&S.prac&&PRAC[g]?PRAC[g]:(D[g]||[])[S?S.i:0];
 const QN=g=>S&&S.prac?'연습 문제':`${S.i+1} / ${(D[g]||[]).length}`;
-const fs=n=>{n=Math.round((Number(n)||0)*10)/10;return (Number.isInteger(n)?n:n.toFixed(1))+'점'};
+const fs=n=>{n=Math.round((Number(n)||0)*10)/10;return (Number.isInteger(n)?n:n.toFixed(1))+'포인트'};
+const gc=n=>{n=Math.round((Number(n)||0)*100)/100;return (Number.isInteger(n)?n:n.toFixed(2))+'개'};
+const choOf=it=>cho(it.r||it.a).replace(/[^ㄱ-ㅎ]/g,'');
+const qh2=it=>it.h2||cho(it.a);
+const qh3=it=>it.h3||([...it.a][0]+cho([...it.a].slice(1).join('')));
 const r1=n=>Math.round((Number(n)||0)*10)/10;
-function choStyle(t){const n=[...t].length,ne=n<=10?n:Math.ceil(n/2)+1;return `font-size:min(7.5rem,calc(86cqw / ${(ne*1.08).toFixed(2)}))`}
+function choStyle(t){const n=[...t].length,ne=n<=9?n:Math.ceil(n/2)+1;return `font-size:min(7.5rem,calc(86cqw / ${(ne*1.08).toFixed(2)}))`}
 const GN={lobby:'입장',intro:'공통 설명',cho:'1. 초성 퀴즈',quiz:'2. 상식 퀴즈',dict:'3. 받아쓰기',face:'4. 인물 부분 맞추기',mont:'5. 몽타주',speed:'6. 스피드 · 몸으로 말해요',board:'점수판',final:'최종 순위',drop:'보너스 · 하락 상금'};
 const BUZZG=['cho','quiz','face'];
 
@@ -308,20 +314,20 @@ const ids=()=>Object.keys(P).filter(k=>P[k]&&P[k].name).sort((a,b)=>(P[a].at||0)
 const remain=()=>S&&S.timer?Math.max(0,S.timer.end-now()):0;
 const TM=()=>S&&S.timer?`<span class="tmr" data-tmr></span>`:'';
 const TB=()=>S&&S.timer?`<div class="tbar"><i data-tbar></i></div>`:'';
-function tickUI(){const r=remain();document.querySelectorAll('[data-tmr]').forEach(e=>e.textContent=Math.ceil(r/1000)+'초');document.querySelectorAll('[data-tbar]').forEach(e=>e.style.width=(S&&S.timer?r/S.timer.dur*100:0)+'%');
+function tickUI(){const r=remain();if(S&&S.mont&&S.mont.ph==='run'&&S.mont.started){const left=Math.max(0,S.mont.next-now()),tot=(S.mont.speed||3)*1000;document.querySelectorAll('[data-ring]').forEach(e=>e.style.strokeDashoffset=(119.4*(1-left/tot)).toFixed(1));document.querySelectorAll('[data-ringt]').forEach(e=>e.textContent=Math.ceil(left/1000))}document.querySelectorAll('[data-tmr]').forEach(e=>e.textContent=Math.ceil(r/1000)+'초');document.querySelectorAll('[data-tbar]').forEach(e=>e.style.width=(S&&S.timer?r/S.timer.dur*100:0)+'%');
  document.querySelectorAll('[data-cd]').forEach(e=>{const left=Math.max(0,+e.dataset.cd-now());e.textContent=(left/1000).toFixed(1)+'초'})}
 let lastPre=null;setInterval(()=>{tickUI();if(S&&S.g==='drop'&&S.drop&&S.drop.ph==='count'){const pre=now()<S.drop.startAt;if(pre!==lastPre){lastPre=pre;render()}}},100);
 const B=(c,label,cls='',v,dis)=>`<button class="${cls}" data-c="${c}"${v!==undefined?` data-v="${esc(typeof v==='object'?JSON.stringify(v):v)}"`:''}${dis?' disabled':''}>${label}</button>`;
 function rankRows(map,fmt=v=>v,hiTop=true){const arr=Object.keys(map).filter(k=>P[k]).map(k=>({k,v:map[k]})).sort((a,b)=>b.v-a.v);
  return arr.map(x=>{const rk=1+arr.filter(y=>y.v>x.v).length;return `<div class="row ${hiTop&&rk===1?'hi':''}"><b>${rk}</b><span class="nm">${esc(pname(x.k))}</span><span class="v">${fmt(x.v)}</span></div>`}).join('')}
-function proposal(){const g=S.bf,pts=S.pts||[3,2,1],out={};
+function proposal(){const g=S.bf,pts=g==='mont'?(S.ptsM||[5,4,3]):(S.pts||[3,2,1]),out={};
  if(g==='speed'){const sp=S.sp,r=sp.res||[0,0];const win=r[0]===r[1]?[0,1]:[r[0]>r[1]?0:1];ids().forEach(k=>{if(win.includes(sp.team[k]))out[k]=S.tpts??2});return out}
  const c=S.cnt||{},arr=ids().map(k=>({k,v:c[k]||0}));
  arr.forEach(x=>{if(x.v<=0)return;const rk=1+arr.filter(y=>y.v>x.v).length;if(rk<=3)out[x.k]=pts[rk-1]});return out}
 
 // Firebase는 빈 객체·배열을 저장하지 않아서, 받은 상태에 기본값을 다시 채워요
 const fresh=()=>({g:'lobby',i:0,bk:1,open:false,buzz:null,locked:{},rev:false,hc:false,hd:false,he:false,prac:false,rules:false,flash:null,vol:0.8,voice:'',cnt:{},timer:null,st:0,score:{},pts:[3,2,1],tpts:2,bf:null,award:null,awarded:false,
-  dict:{ph:'idle',res:null},mont:{ph:'setup',src:'gen',diff:1,len:30,speed:2,run:0,seq:[],i:0,next:0,last:null},
+  dict:{ph:'idle',res:null},mont:{ph:'setup',src:'gen',diff:1,len:30,speed:3,run:0,seq:[],i:0,next:0,last:null},
   sp:{team:{},turn:0,exp:null,cat:0,dur:90,ph:'setup',ws:[],k:0,got:[],pass:0,res:[0,0],used:[]},
   drop:{ph:'setup',rounds:3,r:1,max:20000,step:1000,intv:2,cur:0,next:0,used:{},log:[],rv:0}});
 const deep=(d,v)=>{if(Array.isArray(d))return Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):JSON.parse(JSON.stringify(d)));
@@ -340,7 +346,7 @@ async function runDisplay(){
  net.on('press',v=>{PR=v||{}});
  net.on('mb',v=>{MB=v||{};render()});
  net.on('ans',v=>{ANS=v||{};if(S.g==='dict')render()});
- net.on('buzz',v=>{const b=v&&v[S.bk];if(b&&b.pid&&S.open&&!S.buzz&&BUZZG.includes(S.g)){if(S.locked[b.pid]){S.bk++;save();return}S.buzz={pid:b.pid,until:now()+4000};S.open=false;tone(880,.15);save()}});
+ net.on('buzz',v=>{const b=v&&v[S.bk];if(b&&b.pid&&S.open&&!S.buzz&&BUZZG.includes(S.g)){if(S.locked[b.pid]){S.bk++;save();return}S.buzz={pid:b.pid,until:now()+4000};S.open=false;sfx('buzz',()=>tone(880,.15));save()}});
  await net.remove('cmds');await net.remove('acts');
  net.onAdd('cmds',(k,c)=>{net.remove('cmds/'+k);try{cmd(c||{})}catch(e){console.error(e)}});
  net.onAdd('acts',(k,a)=>{net.remove('acts/'+k);if(!a||S.g!=='speed'||a.pid!==S.sp.exp)return;if(a.a==='ok')cmd({c:'spok'});if(a.a==='pass')cmd({c:'sppass'})});
@@ -353,11 +359,13 @@ async function runDisplay(){
  const drumroll=(dur=2.2)=>{for(let x=0;x<dur;x+=.055)noise(x,.05,.15+.5*(x/dur));noise(dur,.9,.9);tone(98,.6,.6,'sine',dur)};
  const fanfare=(at=0)=>{[[523,0],[659,.14],[784,.28],[1047,.42]].forEach(([f,t])=>tone(f,.25,.45,'sawtooth',at+t));[523,659,784,1047].forEach(f=>tone(f,1.3,.3,'triangle',at+.6))};
  window.drumroll=drumroll;window.fanfare=fanfare;
+ const SFXB={};const loadSfx=async()=>{if(!ac)return;for(const n of ['buzz','correct','wrong','tick','hint','timeup']){if(SFXB[n])continue;try{const r=await fetch('sfx/'+n+'.mp3');SFXB[n]=await ac.decodeAudioData(await r.arrayBuffer())}catch(e){}}};
+ const sfx=(n,fb)=>{try{if(ac&&mg&&SFXB[n]){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SFXB[n];g.gain.value=1.4;s.connect(g);g.connect(mg);s.start();return}}catch(e){}fb&&fb()};
  let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));net.set('voices',VOICES.map(v=>v.name).slice(0,30))}catch(e){}};
  try{speechSynthesis.onvoiceschanged=loadV;loadV();setTimeout(loadV,1500)}catch(e){}
  const pickV=()=>{let v=VOICES.find(x=>x.name===S.voice);if(!v)for(const r of [/natural/i,/online/i,/neural/i,/google/i,/premium|enhanced/i,/yuna/i]){v=VOICES.find(x=>r.test(x.name));if(v)break}return v||VOICES[0]||null};
  const say=(t,rate=1)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';const v=pickV();if(v)u.voice=v;u.rate=rate;u.volume=Math.min(1,VOL()+.25);speechSynthesis.speak(u)}catch(e){}};
- const cover=document.createElement('div');cover.className='cover';cover.innerHTML='<button class="p" style="font-size:1.4rem;padding:20px 30px">화면 시작하기 (소리 켜기)</button>';cover.onclick=()=>{unlock();say(' ');cover.remove()};document.body.appendChild(cover);
+ const cover=document.createElement('div');cover.className='cover';cover.innerHTML='<button class="p" style="font-size:1.4rem;padding:20px 30px">화면 시작하기 (소리 켜기)</button>';cover.onclick=()=>{unlock();loadSfx();say(' ');cover.remove()};document.body.appendChild(cover);
 
  const newQ=()=>{S.bk++;S.open=true;S.buzz=null;S.locked={};S.rev=false;S.st=0;S.timer=null;S.hc=false;S.hd=false;S.he=false};
  const setT=sec=>{S.timer={end:now()+sec*1000,dur:sec*1000,fired:false}};
@@ -366,13 +374,13 @@ async function runDisplay(){
   ks.forEach((k,j)=>{if(it.rep){if(j===0){S.cnt[k]=(S.cnt[k]||0)+1;res[k]='hit'}else res[k]='late'}else{S.cnt[k]=(S.cnt[k]||0)-1;res[k]='wrong'}});
   m.last={i:m.i,rep:!!it.rep,res}}
  function endDropRound(){const d=S.drop;
-  if(S.prac){const e=PR.p||{};const ps=Object.keys(e).filter(k=>P[k]&&e[k].t>=(d.startAt||0)-1000).map(k=>({who:k,amt:e[k].amt,t:e[k].t})).sort((a,b)=>a.t-b.t);const w=ps[ps.length-1];d.plast={ps,who:w?w.who:null,amt:w?w.amt:0};d.ph='pracDone';tone(220,.5,.3);say('연습 종료');return}
+  if(S.prac){const e=PR.p||{};const ps=Object.keys(e).filter(k=>P[k]&&e[k].t>=(d.startAt||0)-1000).map(k=>({who:k,amt:e[k].amt,t:e[k].t})).sort((a,b)=>a.t-b.t);const w=ps[ps.length-1];d.plast={ps,who:w?w.who:null,amt:w?w.amt:0};d.ph='pracDone';sfx('timeup',()=>tone(220,.5,.3));return}
   const prev=new Set(Object.keys(d.used));const e=PR[d.r]||{};
   const ps=Object.keys(e).filter(k=>!prev.has(k)&&P[k]).map(k=>({who:k,amt:e[k].amt,t:e[k].t})).sort((a,b)=>a.t-b.t);
-  ps.forEach(x=>d.used[x.who]=d.r);const w=ps[ps.length-1];d.log.push({r:d.r,ps,who:w?w.who:null,amt:w?w.amt:0});d.ph='roundEnd';tone(220,.5,.3);say(`${d.r}판 종료`)}
+  ps.forEach(x=>d.used[x.who]=d.r);const w=ps[ps.length-1];d.log.push({r:d.r,ps,who:w?w.who:null,amt:w?w.amt:0});d.ph='roundEnd';sfx('timeup',()=>tone(220,.5,.3))}
  function cmd(c){const v=c.v;
   switch(c.c){
-  case 'go':{S.g=v;S.i=0;S.cnt={};S.awarded=false;S.award=null;newQ();S.open=BUZZG.includes(v);S.prac=ORDER.includes(v)||v==='drop';S.rules=S.prac;if(S.rules)S.open=false;
+  case 'go':{S.g=v;S.i=0;S.cnt={};S.awarded=false;S.award=null;newQ();S.open=BUZZG.includes(v);S.prac=(ORDER.includes(v)&&v!=='speed')||v==='drop';S.rules=ORDER.includes(v);if(S.rules)S.open=false;
    if(v==='dict')S.dict={ph:'idle',res:null};if(v==='mont')Object.assign(S.mont,{ph:'setup',seq:[],i:0,last:null});
    if(v==='speed')Object.assign(S.sp,{ph:'setup',res:[0,0],got:[],turn:0,exp:null});
    if(v==='drop')Object.assign(S.drop,{ph:'setup',used:{},log:[],rv:0,r:1});break}
@@ -380,17 +388,20 @@ async function runDisplay(){
   case 'vol':{S.vol=Math.max(0,Math.min(1,+v||0));setVol();break}
   case 'voice':{S.voice=String(v||'');break}
   case 'saytest':{say('안녕하세요. 왁자1지껄 신나는 게임에 오신 것을 환영합니다.');return}
-  case 'sfxtest':{fanfare();return}
+  case 'sfxtest':{const L=['buzz','correct','wrong','hint','timeup'];L.forEach((n,i)=>setTimeout(()=>sfx(n),i*700));setTimeout(()=>{drumroll(1.5);fanfare(1.6)},L.length*700);return}
   case 'pracEnd':{const g=S.g;S.prac=false;S.cnt={};S.i=0;newQ();S.open=BUZZG.includes(g);if(g==='dict')S.dict={ph:'idle',res:null};if(g==='mont')Object.assign(S.mont,{ph:'setup',seq:[],i:0,last:null});if(g==='speed')Object.assign(S.sp,{ph:'setup',res:[0,0],got:[],exp:null});if(g==='drop')Object.assign(S.drop,{ph:'ready',r:1,used:{},log:[],rv:0,plast:null});tone(784,.2,.25);break}
   case 'pen':{const k=v&&v.k,d=r1(v&&v.d);if(!P[k]||!d)return;S.score[k]=r1((S.score[k]||0)-d);S.flash={t:d>0?`${pname(k)} 벌점 -${d}점`:`${pname(k)} 벌점 취소 +${-d}점`,until:now()+4500};tone(d>0?200:660,.4,.3);break}
   case 'q':{if(S.prac)return;const n=len(S.g);S.i=Math.max(0,Math.min(n-1,S.i+(+v)));newQ();S.open=BUZZG.includes(S.g);if(S.g==='dict')S.dict={ph:'idle',res:null};break}
-  case 'judge':{const b=S.buzz;if(!b)return;const mc=S.g==='quiz'&&IT('quiz')&&IT('quiz').o.length;
-   if(v==='ok'){S.cnt[b.pid]=(S.cnt[b.pid]||0)+1;S.rev=true;S.st=3;S.open=false;tone(1046,.2,.25)}
-   else{if(mc)S.cnt[b.pid]=(S.cnt[b.pid]||0)-1;S.locked[b.pid]=true;S.buzz=null;S.bk++;S.open=true;tone(160,.3,.3)}break}
+  case 'judge':{const b=S.buzz;if(!b||S.rev)return;
+   if(v==='ok'){S.cnt[b.pid]=(S.cnt[b.pid]||0)+1;S.rev=true;S.st=3;S.open=false;sfx('correct',()=>tone(1046,.2,.25))}
+   else{S.locked[b.pid]=true;S.buzz=null;S.bk++;S.open=true;sfx('wrong',()=>tone(160,.3,.3))}break}
+  case 'unlockAll':{if(S.rev)return;S.locked={};S.buzz=null;S.bk++;S.open=true;sfx('hint');break}
+  case 'tplus':{const t=S.timer;if(t&&!t.fired){t.end+=5000;t.dur+=5000}break}
+  case 'rules':{S.rules=true;S.open=false;break}
   case 'reopen':{S.buzz=null;S.bk++;S.open=true;break}
   case 'reveal':S.rev=true;S.open=false;S.st=3;break;
   case 'wide':S.st=Math.min(3,S.st+1);break;
-  case 'hint':if(v==='c')S.hc=true;if(v==='d')S.hd=true;if(v==='e')S.he=true;break;
+  case 'hint':if(v==='c')S.hc=true;if(v==='d')S.hd=true;if(v==='e')S.he=true;sfx('hint');break;
   case 'read':{const s=IT('dict');if(s)say(s.replace(/[\[\]]/g,''),v==='slow'?.75:.95);return}
   case 'dstart':{S.dict={ph:'write',res:null,dk:'d'+S.i+'_'+Date.now()};setT(+v||40);break}
   case 'dgrade':gradeDict();break;
@@ -400,21 +411,21 @@ async function runDisplay(){
   case 'spteam':{S.sp.team=Object.assign({},S.sp.team,v||{});break}
   case 'sprandom':{const a=shuffle(ids().slice());const t={};a.forEach((k,i)=>t[k]=i%2);S.sp.team=t;break}
   case 'spset':Object.assign(S.sp,v||{});break;
-  case 'spgo':{const sp=S.sp,dk=D.speed[sp.cat]||D.speed[0];const used=new Set(sp.used||[]);let ws=shuffle(dk.w.filter(w=>!used.has(w)));if(ws.length<6)ws=shuffle(dk.w.slice());
+  case 'spgo':{const sp=S.sp,all=D.speed.flatMap(x=>x.w);const used=new Set(sp.used||[]);let ws=shuffle(all.filter(w=>!used.has(w)));if(ws.length<6)ws=shuffle(all.slice());
    Object.assign(sp,{ws,k:0,got:[],pass:0,ph:'run'});setT(S.prac?30:sp.dur);break}
-  case 'spok':{const sp=S.sp,w=sp.ws[sp.k];if(sp.ph!=='run'||w===undefined)return;sp.got.push(w);sp.used=(sp.used||[]).concat(w);sp.k++;tone(1046,.12,.2);if(sp.k>=sp.ws.length)spDone();break}
+  case 'spok':{const sp=S.sp,w=sp.ws[sp.k];if(sp.ph!=='run'||w===undefined)return;sp.got.push(w);sp.used=(sp.used||[]).concat(w);sp.k++;sfx('correct',()=>tone(1046,.12,.2));if(sp.k>=sp.ws.length)spDone();break}
   case 'sppass':{const sp=S.sp,w=sp.ws[sp.k];if(sp.ph!=='run'||w===undefined)return;sp.ws.push(w);sp.k++;sp.pass++;break}
   case 'spstop':spDone();break;
   case 'spnext':{S.sp.ph='setup';S.sp.turn=1-S.sp.turn;S.sp.exp=null;S.timer=null;break}
   case 'end':{S.bf=S.g;S.g='board';S.timer=null;S.awarded=false;S.award=proposal();drumroll();break}
-  case 'pts':{S.pts=v;S.award=proposal();break}
+  case 'pts':{if(S.bf==='mont')S.ptsM=v;else S.pts=v;S.award=proposal();break}
   case 'tpts':{S.tpts=+v;S.award=proposal();break}
   case 'award':{if(S.awarded)return;const a=v||{};for(const k in a){const n=Number(a[k])||0;if(n)S.score[k]=r1((S.score[k]||0)+n)}S.award=a;S.awarded=true;fanfare();break}
   case 'next':{const j=ORDER.indexOf(S.bf);if(j>=0&&j<ORDER.length-1)return cmd({c:'go',v:ORDER[j+1]});S.g='final';drumroll();fanfare(2.4);break}
   case 'final':S.g='final';drumroll();fanfare(2.4);break;
   case 'dset':Object.assign(S.drop,v||{});break;
-  case 'dready':Object.assign(S.drop,{ph:'ready',plast:null});break;
-  case 'dgo':{const d=S.drop;if(d.ph!=='ready')return;if(S.prac)net.remove('press/p');Object.assign(d,{ph:'count',cur:d.max,next:now()+3000+d.intv*1000,startAt:now()+3000});say(S.prac?'연습. 3, 2, 1':`${d.r}판. 3, 2, 1`);setTimeout(()=>{say(won(d.max))},3000);break}
+  case 'dready':S.rules=false;Object.assign(S.drop,{ph:'ready',plast:null});break;
+  case 'dgo':{const d=S.drop;if(d.ph!=='ready')return;if(S.prac)net.remove('press/p');Object.assign(d,{ph:'count',cur:d.max,next:now()+3000+d.intv*1000,startAt:now()+3000});[0,1000,2000].forEach(ms=>setTimeout(()=>sfx('tick',()=>tone(660,.1,.3)),ms));setTimeout(()=>sfx('buzz'),3000);break}
   case 'dnext':{const d=S.drop;if(d.r>=d.rounds){d.ph='final';d.rv=0}else{d.r++;d.ph='ready'}break}
   case 'drv':{S.drop.rv++;if(S.drop.rv>=S.drop.log.length){drumroll(1.6);fanfare(1.8)}else{tone(784,.15,.4);tone(1047,.4,.4,'triangle',.15)}break}
   case 'kick':{net.remove('players/'+v);return}
@@ -428,87 +439,92 @@ async function runDisplay(){
   S.dict={...S.dict,ph:'done',res};S.timer=null;S.rev=true}
  // 시간 처리
  setInterval(()=>{if(!S)return;const t=now();let ch=false;
-  if(S.timer&&!S.timer.fired&&t>=S.timer.end){S.timer.fired=true;ch=true;tone(523,.5,.3);
+  if(S.timer&&!S.timer.fired&&t>=S.timer.end){S.timer.fired=true;ch=true;sfx('timeup',()=>tone(523,.5,.3));
    if(S.g==='dict'&&S.dict.ph==='write')gradeDict();if(S.g==='speed'&&S.sp.ph==='run')spDone()}
   if(S.flash&&t>S.flash.until){S.flash=null;ch=true}
-  const m=S.mont;if(S.g==='mont'&&m.ph==='run'&&t>=m.next){if(!m.started){m.started=true;m.next=t+m.speed*1000}else{finalizeMont();if(m.i>=m.seq.length-1){m.ph='done';tone(330,.5,.3)}else{m.i++;m.next=t+m.speed*1000}}ch=true}
-  const d=S.drop;if(S.g==='drop'&&d.ph==='count'&&t>=d.next){if(d.cur-d.step<d.step){endDropRound()}else{d.cur-=d.step;d.next=t+d.intv*1000;tone(300+d.cur/d.max*500,.08,.15);say(won(d.cur),1.15)}ch=true}
+  const m=S.mont;if(S.g==='mont'&&m.ph==='run'&&t>=m.next){if(!m.started){m.started=true;m.next=t+m.speed*1000}else{finalizeMont();if(m.i>=m.seq.length-1){m.ph='done';tone(330,.5,.3)}else{m.i++;m.next=t+m.speed*1000;sfx('tick')}}ch=true}
+  const d=S.drop;if(S.g==='drop'&&d.ph==='count'&&t>=d.next){if(d.cur-d.step<d.step){endDropRound()}else{d.cur-=d.step;d.next=t+d.intv*1000;sfx('tick',()=>tone(300+d.cur/d.max*500,.08,.15))}ch=true}
   if(ch)save()},100);
  window.renderFn=renderDisplay;save()}
 
 function renderDisplay(){const s=S;let h='';const g=s.g;
  const head=`<div class="top"><div class="logo">왁자1지껄 신나는 게임</div><span class="chip">${esc(GN[g]||'')}</span><span class="chip">참가자 ${ids().length}명</span>${s.prac&&g!=='lobby'?'<span class="chip pr">연습 중 · 점수 없음</span>':''}${MOCK?'<span class="chip">테스트 모드</span>':''}</div>`;
- const bz=s.buzz?`<div class="banner"><span>${esc(pname(s.buzz.pid))}</span>${g==='quiz'&&IT('quiz')&&IT('quiz').o.length&&!s.rev?`<small>4초 안에! <span data-cd="${s.buzz.until}"></span></small>`:'<small>먼저 눌렀어요!</small>'}</div>`:(s.open?'<div class="note c">부저 열림 — 폰에서 누르세요!</div>':'');
+ const bz=s.buzz?`<div class="banner"><span>${esc(pname(s.buzz.pid))}</span><small>먼저 눌렀어요!</small></div>`:(s.open?'<div class="note c">부저 열림 — 폰에서 누르세요!</div>':'');
  if(g==='lobby'){const url=location.origin+location.pathname+(MOCK?'?mock':'');
   h=`<div class="stage"><div class="lobby"><div class="rows"><div class="qr" id="qr"></div><div class="url">${esc(url)}</div></div>
   <div class="rows"><div class="q" style="font-size:clamp(1.3rem,3vw,2.2rem)">QR 찍고 이름 입력 →<br>폰 버튼을 꾹 눌러 연결 확인!</div><div class="lab" style="font-size:1.3rem">입장 ${ids().length}명 · 연결 확인 ${ids().filter(k=>P[k].ok).length}명</div><div class="tiles">${ids().map(k=>`<div class="tile${P[k].hold?' hold':''}${P[k].ok?' ok':''}${P[k].on===false?' off':''}"><span>${esc(P[k].name)}</span><small>${P[k].hold?'누르는 중!':P[k].on===false?'연결 끊김':P[k].ok?'확인 완료':'확인 전'}</small></div>`).join('')||'<span class="note">아직 없어요</span>'}</div></div></div></div>`;
   $('#app').innerHTML=head+h;drawQR(url);return}
- if(g==='cho'){const it=IT('cho')||{a:'',c:'',d:'',e:''};const t=cho(it.a);h=`<div class="meta"><span>${QN('cho')}</span></div><div class="big mid chot" style="${choStyle(t)}">${esc(t)}</div>
-  <div class="hints">${s.hc||s.rev?`<div class="hint1">주제 · ${esc(it.c)}</div>`:''}${s.hd||s.rev?`<div class="hintd">힌트 2 · ${esc(it.d)}</div>`:''}${s.he||s.rev?`<div class="hintd">힌트 3 · ${esc(it.e)}</div>`:''}</div>${bz}${s.rev?`<div class="ans c">${esc(it.a)}</div>`:''}`}
- if(g==='quiz'){const it=IT('quiz')||{q:'',a:'',o:[]};h=`<div class="meta"><span>${QN('quiz')} · ${it.o.length?'객관식 (틀리거나 4초 넘기면 -1)':'주관식'}</span></div><div class="q">${esc(it.q)}</div>
+ if(g==='cho'){const it=IT('cho')||{a:'',c:'',d:'',e:''};const t=choOf(it);h=`<div class="meta"><span>${QN('cho')}</span></div><div class="big mid chot" style="${choStyle(t)}">${esc(t)}</div>
+  <div class="hints">${s.hc||s.rev?`<div class="hint1">힌트 1 · 주제: ${esc(it.c)}</div>`:''}${s.hd||s.rev?`<div class="hintd">힌트 2 · ${esc(it.d)}</div>`:''}${s.he||s.rev?`<div class="hintd">힌트 3 · ${esc(it.e)}</div>`:''}</div>${bz}${s.rev?`<div class="ans c">${esc(it.a)}</div>`:''}`}
+ if(g==='quiz'){const it=IT('quiz')||{q:'',a:'',o:[]};h=`<div class="meta"><span>${QN('quiz')}</span></div><div class="q mid">${esc(it.q)}</div><div class="hints">${s.hc||s.rev?`<div class="hint1">힌트 1 · ${esc(it.h1)}</div>`:''}${s.hd||s.rev?`<div class="hintd">힌트 2 · ${esc(qh2(it))}</div>`:''}${s.he||s.rev?`<div class="hintd">힌트 3 · ${esc(qh3(it))}</div>`:''}</div>
   ${it.o.length?`<div class="opts">${it.o.map((o,j)=>`<div class="opt ${s.rev&&o===it.a?'ok':''}"><i>${j+1}</i><span>${esc(o)}</span></div>`).join('')}</div>`:''}${bz}${s.rev?`<div class="ans">정답: ${esc(it.a)}${it.n?`<div class="note">${esc(it.n)}</div>`:''}</div>`:''}`}
  if(g==='dict'){const t=IT('dict')||'',dd=s.dict,sub=Object.keys((ANS[dd.dk]||{})).length;
-  h=`<div class="meta"><span>${QN('dict')}</span>${TM()}</div>${TB()}`+(dd.ph==='done'?`<div class="q">${esc(t).replace(/\[(.+?)\]/g,'<mark>$1</mark>')}</div><div class="note">띄어쓰기까지 채점 · 문장부호는 제외 · 정확도만큼 점수</div><div class="names">${Object.keys(dd.res||{}).sort((a,b)=>(dd.res[b].acc||0)-(dd.res[a].acc||0)).map(k=>{const ac=dd.res[k].acc??(dd.res[k].ok?1:0);return `<span class="tag" style="background:${ac>=1?'#c9f2e1':ac>=.9?'#fff3c4':'#ffd6de'}">${esc(pname(k))} ${Math.round(ac*100)}%</span>`}).join('')||'<span class="note">제출한 사람이 없어요</span>'}</div>`
+  h=`<div class="meta"><span>${QN('dict')}</span>${TM()}</div>${TB()}`+(dd.ph==='done'?`<div class="q">${esc(t).replace(/\[(.+?)\]/g,'<mark>$1</mark>')}</div><div class="note">띄어쓰기까지 채점 · 마침표·기호는 제외 · 정확도만큼 개수</div><div class="names">${Object.keys(dd.res||{}).sort((a,b)=>(dd.res[b].acc||0)-(dd.res[a].acc||0)).map(k=>{const ac=dd.res[k].acc??(dd.res[k].ok?1:0);return `<span class="tag" style="background:${ac>=1?'#c9f2e1':ac>=.9?'#fff3c4':'#ffd6de'}">${esc(pname(k))} ${Math.round(ac*100)}%</span>`}).join('')||'<span class="note">제출한 사람이 없어요</span>'}</div>`
    :dd.ph==='write'?`<div class="big mid">받아 쓰세요!</div><div class="q c">제출 ${sub} / ${ids().length}명</div>`:`<div class="big mid">${s.prac?'연습 문장':(s.i+1)+'번 문장'}</div><div class="q c">잘 들어 주세요</div>`)}
  if(g==='face'){const f=IT('face');const zs=f?`transform-origin:${+f.fx||50}% ${+f.fy||45}%;transform:scale(${[6,3.5,2,1][s.st]})`:'';h=f?`<div class="meta"><span>${QN('face')}</span><span>${['아주 가까이','가까이','조금 멀리','전체'][s.st]}</span></div><div class="frame">${f.svg?`<div class="fsvg" style="${zs}">${faceSVG(f.f)}</div>`:`<img src="${esc(f.src)}" alt="" style="${zs}">`}</div>${bz}${s.rev?`<div class="ans c">${esc(f.name)}</div>`:''}`:`<div class="q c mid">photos.js에 사진이 없어요</div>`}
  if(g==='mont'){const m=s.mont;
-  if(m.ph==='setup')h=`<div class="big mid">몽타주${s.prac?' · 연습':''}</div><div class="q c">앞에서 나왔던 얼굴이 다시 나오면 폰 부저!<br><span style="font-size:.7em">가장 먼저 누른 사람만 +1 · 아닌데 누르면 -1</span></div>`;
+  if(m.ph==='setup')h=`<div class="big mid">몽타주${s.prac?' · 연습':''}</div><div class="q c">앞에서 나왔던 얼굴이 다시 나오면 폰 부저!<br><span style="font-size:.7em">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개 · 처음 나온 얼굴에 누르면 -1개</span></div>`;
   else if(m.ph==='run'){const it=m.seq[m.i],l=m.last;const lr=l?Object.keys(l.res):[];
-   h=`<div class="meta"><span>${m.started?m.i+1:0} / ${m.seq.length}</span><span>${l?(l.rep?(lr.find(k=>l.res[k]==='hit')?esc(pname(lr.find(k=>l.res[k]==='hit')))+' 정답!':'아무도 못 잡음'):(lr.length?`오답 ${lr.length}명 -1`:'')):''}</span></div>${m.started?`<div class="mframe">${slide(it)}</div>`:'<div class="big mid">곧 시작!</div>'}<div hidden>${m.seq.slice(m.i+1,m.i+4).filter(x=>x.u).map(x=>`<img src="${esc(x.u)}" alt="">`).join('')}</div>`}
-  else h=`<div class="q c">몽타주 결과</div><div class="rows">${rankRows(s.cnt,v=>v+'개')}</div>`}
+   h=`<div class="meta"><span>${m.started?m.i+1:0} / ${m.seq.length}</span><span>${l?(l.rep?(lr.find(k=>l.res[k]==='hit')?esc(pname(lr.find(k=>l.res[k]==='hit')))+' 정답!':'아무도 못 잡음'):(lr.length?`오답 ${lr.length}명 -1`:'')):''}</span></div>${m.started?`<div class="mframe">${slide(it)}</div><div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="rb"/><circle cx="22" cy="22" r="19" class="rf" data-ring/></svg><span data-ringt></span></div>`:'<div class="big mid">곧 시작!</div>'}<div hidden>${m.seq.slice(m.i+1,m.i+4).filter(x=>x.u).map(x=>`<img src="${esc(x.u)}" alt="">`).join('')}</div>`}
+  else h=`<div class="q c">몽타주 결과</div><div class="rows">${rankRows(s.cnt,gc)}</div>`}
  if(g==='speed'){const sp=s.sp,tn=['A팀','B팀'];
   if(sp.ph==='setup')h=`<div class="cols">${[0,1].map(t=>`<div class="rows"><div class="q">${tn[t]} <span style="color:var(--acc)">${sp.res[t]}개</span></div><div class="names">${ids().filter(k=>sp.team[k]===t).map(k=>`<span class="tag t${t}">${esc(pname(k))}</span>`).join('')}</div></div>`).join('')}</div><div class="q c mid">다음 차례: ${tn[sp.turn]}${sp.exp?` · 설명자 ${esc(pname(sp.exp))}`:''}</div>`;
-  else if(sp.ph==='run')h=`<div class="meta"><span>${tn[sp.turn]} · 설명자 ${esc(pname(sp.exp))} · ${esc((D.speed[sp.cat]||{}).c)}</span>${TM()}</div>${TB()}<div class="big mid" style="font-size:clamp(5rem,20vw,13rem);color:var(--acc)">${sp.got.length}</div><div class="q c">개 맞힘</div>`;
+  else if(sp.ph==='run')h=`<div class="meta"><span>${tn[sp.turn]} · 설명자 ${esc(pname(sp.exp))}</span>${TM()}</div>${TB()}<div class="big mid" style="font-size:clamp(5rem,20vw,13rem);color:var(--acc)">${sp.got.length}</div><div class="q c">개 맞힘</div>`;
   else h=`<div class="q c">${tn[sp.turn]} — ${sp.got.length}개 성공!</div><div class="names">${sp.got.map(w=>`<span class="tag">${esc(w)}</span>`).join('')}</div><div class="q c">A팀 ${sp.res[0]} : ${sp.res[1]} B팀</div>`}
  if(g==='board'){const a=s.award||{},isSp=s.bf==='speed';
   const arr=ids().map(k=>({k,v:isSp?0:((s.cnt||{})[k]||0)}));if(!isSp)arr.sort((x,y)=>y.v-x.v);
-  const rows=arr.map(x=>{const rk=isSp?0:1+arr.filter(y=>y.v>x.v).length;const pt=s.awarded?+a[x.k]||0:0;return `<div class="row ${rk===1?'hi':''}"><b>${isSp||x.v<=0?'-':(rk<=3?['🥇','🥈','🥉'][rk-1]:rk)}</b><span class="nm">${esc(pname(x.k))}${isSp?` <span class="note">${['A','B'][s.sp.team[x.k]]??'-'}팀</span>`:''}</span>${isSp?'':`<span class="v" style="color:var(--ink)">${s.bf==='dict'?(+x.v).toFixed(2)+'점':s.bf==='mont'?x.v+'점':x.v+'개'}</span>`}${s.awarded?`<span class="v">${pt?'+'+fs(pt):'-'}</span>`:''}</div>`}).join('');
-  h=`<div class="q c">${esc(GN[s.bf]||'')} · 최종 결과</div>${isSp?`<div class="big" style="font-size:clamp(2.4rem,7cqw,5rem)">A팀 ${s.sp.res[0]} : ${s.sp.res[1]} B팀</div>`:`<div class="note c">${s.bf==='dict'?'정확도 합계 순위':s.bf==='mont'?'점수 순위':'맞힌 개수 순위'}</div>`}<div class="rows${arr.length>6?' two':''}">${rows}</div>${s.awarded?'<div class="note c">획득 점수가 양옆 총점에 더해졌어요</div>':'<div class="note c">사회자가 점수를 확정하면 획득 점수가 표시돼요</div>'}`}
+  const rows=arr.map(x=>{const rk=isSp?0:1+arr.filter(y=>y.v>x.v).length;const pt=s.awarded?+a[x.k]||0:0;return `<div class="row ${rk===1?'hi':''}"><b>${isSp||x.v<=0?'-':(rk<=3?['🥇','🥈','🥉'][rk-1]:rk)}</b><span class="nm">${esc(pname(x.k))}${isSp?` <span class="note">${['A','B'][s.sp.team[x.k]]??'-'}팀</span>`:''}</span>${isSp?'':`<span class="v" style="color:var(--ink)">${gc(x.v)}</span>`}${s.awarded?`<span class="v">${pt?'+'+fs(pt):'-'}</span>`:''}</div>`}).join('');
+  h=`<div class="q c">${esc(GN[s.bf]||'')} · 최종 결과</div>${isSp?`<div class="big" style="font-size:clamp(2.4rem,7cqw,5rem)">A팀 ${s.sp.res[0]} : ${s.sp.res[1]} B팀</div>`:`<div class="note c">${s.bf==='dict'?'정확도 합계 순위':'개수 순위'}</div>`}<div class="rows${arr.length>6?' two':''}">${rows}</div>${s.awarded?'<div class="note c">양옆에 누적 포인트가 표시돼요</div>':'<div class="note c">곧 포인트가 발표됩니다</div>'}`}
  if(g==='final')h=`<div class="big">최종 순위</div><div class="rows">${rankRows(Object.fromEntries(ids().map(k=>[k,s.score[k]||0])),fs)}</div>`;
  if(g==='drop'){const d=s.drop;
   if(d.ph==='setup')h=`<div class="big mid">끝난 줄 알았죠?</div><div class="q c">보너스 게임 · 하락 상금</div>`;
   else if(d.ph==='pracDone'){const pl=d.plast||{};const pp=pl.ps||[];h=`<div class="q c">연습 결과</div><div class="rows">${pp.map((x,j)=>`<div class="row ${j===pp.length-1?'hi':''}"><b>${j+1}</b><span class="nm">${esc(pname(x.who))}</span><span class="v">${won(x.amt)} ${j===pp.length-1?'획득':'밀림'}</span></div>`).join('')||'<div class="note">아무도 안 눌렀어요</div>'}</div><div class="note c">연습이라 기회는 그대로 남아 있어요. 본게임 결과는 마지막에 공개!</div>`}
   else if(d.ph==='ready')h=`<div class="q c mid">${s.prac?'연습 판':d.r+' / '+d.rounds+'판'} 준비<br><span style="font-size:.6em">${won(d.max)}부터 ${won(d.step)}씩 내려가요. 원하는 순간 폰에서 누르기!<br>${d.rounds}판 통틀어 딱 1번 · 그 판에서 가장 늦게 누른 사람만 획득</span></div>`;
-  else if(d.ph==='count')h=`<div class="meta"><span>${d.r} / ${d.rounds}판</span></div><div class="big mid" style="font-size:clamp(4rem,16vw,11rem);color:var(--acc)">${now()<d.startAt?'준비…':won(d.cur)}</div>`;
+  else if(d.ph==='count')h=`<div class="meta"><span>${d.r} / ${d.rounds}판</span></div><div class="big mid" style="font-size:min(8rem,13cqw);color:var(--acc);white-space:nowrap">${now()<d.startAt?'준비…':won(d.cur)}</div>`;
   else if(d.ph==='roundEnd')h=`<div class="big mid">${d.r}판 끝!</div><div class="q c">누가 가져갔는지는 마지막에 공개해요</div>`;
   else{const tot={};d.log.forEach(l=>{if(l.who)tot[l.who]=(tot[l.who]||0)+l.amt});const done=d.rv>=d.log.length;
    h=`<div class="q c">누가 언제 눌렀을까?</div>${d.log.slice(0,d.rv).map(l=>`<div class="lab">${l.r}판</div><div class="rows">${(l.ps||[]).length?(l.ps||[]).map((x,j)=>`<div class="row ${j===(l.ps||[]).length-1?'hi':''}"><b>${j+1}</b><span class="nm">${esc(pname(x.who))}</span><span class="v" style="${j===(l.ps||[]).length-1?'':'color:var(--sub)'}">${won(x.amt)} ${j===(l.ps||[]).length-1?'획득':'밀림'}</span></div>`).join(''):'<div class="note">아무도 안 눌렀어요</div>'}</div>`).join('')}
    ${done?`<div class="lab">최종 상금</div><div class="rows">${rankRows(tot,won)||'<div class="note">아무도 못 가져갔어요</div>'}</div>`:''}`}}
  if(g==='intro')h=`<div class="q c">시작 전에 꼭 확인해 주세요!</div><div class="intro">${INTRO.map((x,i)=>`<div class="ib"><b>${i+1}</b><div><div class="it">${esc(x[0])}</div><div class="id">${esc(x[1])}</div></div></div>`).join('')}</div>`;
- if(s.rules&&RULES(s.drop)[g])h=`<div class="q c">${g==='drop'?'끝난 줄 알았죠? 보너스 게임!':esc(GN[g])}</div><div class="note c" style="font-size:1.1rem">게임 방법</div><ol class="rules">${RULES(s.drop)[g].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="note c">설명이 끝나면 연습 한 판 (점수 없음)</div>`;
+ if(s.rules&&g==='drop'){const url=location.origin+location.pathname+(MOCK?'?mock':'');h=`<div class="q c">보너스 게임 · 하락 상금</div><div class="lobby"><div class="rows"><div class="qr" id="qr"></div><div class="note c">멋진 혁준이도 참가하려면 찍어 주세요</div></div><div class="rows"><ol class="rules" style="font-size:clamp(1rem,2.2cqw,1.5rem)">${RULES(s.drop).drop.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="lab">폰 버튼을 꾹 눌러 연결 확인</div><div class="tiles">${ids().map(k=>`<div class="tile${P[k].hold?' hold':''}${P[k].ok?' ok':''}${P[k].on===false?' off':''}"><span>${esc(P[k].name)}</span></div>`).join('')}</div></div></div>`}
+ else if(s.rules&&RULES(s.drop)[g])h=`<div class="q c">${esc(GN[g])}</div><div class="note c" style="font-size:1.1rem">게임 방법</div><ol class="rules">${RULES(s.drop)[g].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="note c">설명이 끝나면 연습 한 판 (점수 없음)</div>`;
  const order=ids(),L=order.slice(0,5),R=order.slice(5);
- const card=k=>`<div class="pc${P[k].on===false?' off':''}"><span class="pn">${esc(P[k].name)}</span><span class="ps">${fs(s.score[k])}</span></div>`;
+ const inGame=ORDER.includes(g)||(g==='board'&&!s.awarded);const gbf=g==='board'?s.bf:g;
+ const val=k=>{if(!inGame)return fs(s.score[k]);if(gbf==='speed'){const t=s.sp.team[k];return t===undefined?'-':`${['A','B'][t]}팀 ${gc((s.sp.res||[0,0])[t]+(s.sp.ph==='run'&&s.sp.turn===t?s.sp.got.length:0))}`}return gc((s.cnt||{})[k]||0)};
+ const card=k=>`<div class="pc${P[k].on===false?' off':''}"><span class="pn">${esc(P[k].name)}</span><span class="ps${inGame?' gp':''}">${val(k)}</span></div>`;
  const fl=s.flash&&now()<s.flash.until?`<div class="flash">${esc(s.flash.t)}</div>`:'';
- $('#app').innerHTML=head+`<div class="dgrid"><aside class="side">${L.map(card).join('')}</aside><div class="stage">${h}</div><aside class="side">${R.map(card).join('')}</aside></div>${fl}`;tickUI()}
+ $('#app').innerHTML=head+`<div class="dgrid"><aside class="side">${L.map(card).join('')}</aside><div class="stage">${h}</div><aside class="side">${R.map(card).join('')}</aside></div>${fl}`;if(s.rules&&g==='drop')drawQR(location.origin+location.pathname+(MOCK?'?mock':''));tickUI()}
 function drawQR(url){const el=$('#qr');if(!el)return;try{if(window.qrcode){const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});return}}catch(e){}el.innerHTML='<div class="note c">QR을 불러오지 못했어요. 아래 주소로 접속해 주세요.</div>'}
 
 // ============ 사회자 폰 ============
 function send(c,v){net.push('cmds',{c,v:v===undefined?null:v})}
 let VLIST=[];function runHost(){net.on('voices',v=>{VLIST=Array.isArray(v)?v:Object.values(v||{});render()});net.on('state',v=>{S=normS(v);render()});net.on('players',v=>{P=v||{};render()});window.renderFn=renderHost}
-let navOpen=false;
-function memberRows(){return `<div class="rows">${ids().map(k=>`<div class="row"><span class="nm">${P[k].on===false?'<span style="color:var(--sub)">○</span>':'<span style="color:var(--ok)">●</span>'} ${esc(P[k].name)}${P[k].ok?' <span style="color:var(--ok)">✓</span>':''}${P[k].hold?' <span class="note">누르는 중</span>':''}${P[k].on===false?' <span class="note">연결 끊김</span>':''}</span><span class="v" style="font-size:1rem;color:var(--sub)">${fs(S&&S.score&&S.score[k])}</span><input class="pen" type="number" inputmode="decimal" step="0.1" min="0" id="pen_${esc(k)}" placeholder="벌점" aria-label="${esc(P[k].name)} 벌점"><button class="badb" data-c="pen" data-v="${esc(k)}">벌점</button><button class="ln" data-c="penundo" data-v="${esc(k)}">되돌리기</button><button class="ln" data-c="kick" data-v="${esc(k)}" data-confirm="${esc(P[k].name)}님을 삭제할까요? 순위에서도 빠져요.">삭제</button></div>`).join('')||'<div class="note">아직 아무도 없어요</div>'}</div>`}document.addEventListener('toggle',e=>{if(e.target.id==='more')navOpen=e.target.open},true);
-function renderHost(){if(!S){$('#app').innerHTML='<div class="stage"><div class="q">큰 화면을 먼저 열어 주세요</div><div class="note">노트북에서 ?mode=display 주소를 열고 "화면 시작하기"를 눌러야 진행할 수 있어요.</div></div>';return}
+let navOpen=false;const PENV={},AWV={};let awKey='';
+document.addEventListener('input',e=>{const t=e.target;if(MODE!=='host')return;if(t.id&&t.id.startsWith('pen_'))PENV[t.id.slice(4)]=t.value;if(t.dataset&&t.dataset.aw)AWV[t.dataset.aw]=t.value});
+function memberRows(){return `<div class="rows">${ids().map(k=>`<div class="row"><span class="nm">${P[k].on===false?'<span style="color:var(--sub)">○</span>':'<span style="color:var(--ok)">●</span>'} ${esc(P[k].name)}${P[k].ok?' <span style="color:var(--ok)">✓</span>':''}${P[k].hold?' <span class="note">누르는 중</span>':''}${P[k].on===false?' <span class="note">연결 끊김</span>':''}</span><span class="v" style="font-size:1rem;color:var(--sub)">${fs(S&&S.score&&S.score[k])}</span><input class="pen" type="number" inputmode="decimal" step="0.1" min="0" id="pen_${esc(k)}" value="${esc(PENV[k]||'')}" placeholder="벌점" aria-label="${esc(P[k].name)} 벌점"><button class="badb" data-c="pen" data-v="${esc(k)}">벌점</button><button class="ln" data-c="penundo" data-v="${esc(k)}">되돌리기</button><button class="ln" data-c="kick" data-v="${esc(k)}" data-confirm="${esc(P[k].name)}님을 삭제할까요? 순위에서도 빠져요.">삭제</button></div>`).join('')||'<div class="note">아직 아무도 없어요</div>'}</div>`}document.addEventListener('toggle',e=>{if(e.target.id==='more')navOpen=e.target.open},true);
+function renderHost(){if(S){const ak=S.g==='board'?S.bf+(S.awarded?'1':'0'):'';if(ak!==awKey){awKey=ak;for(const k in AWV)delete AWV[k]}}if(!S){$('#app').innerHTML='<div class="stage"><div class="q">큰 화면을 먼저 열어 주세요</div><div class="note">노트북에서 ?mode=display 주소를 열고 "화면 시작하기"를 눌러야 진행할 수 있어요.</div></div>';return}
  const s=S,g=s.g;let h='';
  const nav=`<div class="chips">${['lobby','intro',...ORDER,'final','drop'].map(k=>`<button class="${(g===k||(g==='board'&&s.bf===k))?'on':''}" data-c="go" data-v="${k}" data-confirm="1">${esc((GN[k]||k).replace(/^\d\. /,''))}</button>`).join('')}</div>`;
- const bzCtl=()=>s.buzz?`<div class="banner"><span>${esc(pname(s.buzz.pid))}</span><small>${g==='quiz'&&IT('quiz').o.length?'<span data-cd="'+s.buzz.until+'"></span>':'답을 들어 보세요'}</small></div><div class="ctrl">${B('judge','정답 ✓','okb','ok')}${B('judge',g==='quiz'&&IT('quiz').o.length?'오답 (-1)':'오답 → 다른 사람','badb','no')}</div>`
+ const bzCtl=()=>s.rev?`<div class="note">${s.buzz?esc(pname(s.buzz.pid))+' 정답 처리됨 · ':''}정답 공개됨 — 다음 문제로</div>`:s.buzz?`<div class="banner"><span>${esc(pname(s.buzz.pid))}</span><small>답을 들어 보세요</small></div><div class="ctrl">${B('judge','정답 ✓','okb','ok')}${B('judge','오답 → 다른 사람','badb','no')}</div>`
   :`<div class="note">${s.open?'부저 열림 — 누가 누르면 여기에 이름이 떠요':'부저 닫힘'}</div>${Object.keys(s.locked||{}).length?`<div class="note">이번 문제 기회 끝난 사람: ${Object.keys(s.locked).map(k=>esc(pname(k))).join(', ')}</div>`:''}`;
- const qnav=(n)=>s.prac?`<div class="ctrl">${B('reveal','정답 공개','p')}${B('reopen','부저 다시 열기','ln')}</div>`:`<div class="ctrl">${B('q','◀ 이전','ln',-1,s.i<=0)}${B('reveal','정답 공개','p')}${B('reopen','부저 다시 열기','ln')}${B('q','다음 ▶','ln',1,s.i>=n-1)}</div>`;
- const endBtn=s.prac?`<div class="warn">연습 중이에요. 점수는 안 들어가요.</div><div class="ctrl">${B('pracEnd','연습 끝 → 본게임 시작','p')}</div>`:`<div class="ctrl">${B('end','이 게임 끝 → 결과 공개·점수 정산','g')}</div>`;
+ const unl=()=>Object.keys(s.locked||{}).length&&!s.rev?`<div class="ctrl">${B('unlockAll','부저 전체 초기화 (오답자도 다시)','ln')}</div>`:'';
+ const qnav=(n)=>s.prac?`${unl()}<div class="ctrl">${B('reveal','정답 공개','p')}${B('reopen','부저 다시 열기','ln')}</div>`:`${unl()}<div class="ctrl">${B('q','◀ 이전','ln',-1,s.i<=0)}${B('reveal','정답 공개','p')}${B('reopen','부저 다시 열기','ln')}${B('q','다음 ▶','ln',1,s.i>=n-1)}</div>`;
+ const endBtn=s.prac?`<div class="warn">연습 중이에요. 점수는 안 들어가요.</div><div class="ctrl">${B('pracEnd','연습 끝 → 본게임 시작','p')}</div>`:`<div class="ctrl"><button class="p" data-c="end" data-confirm="정말 이 게임을 끝내고 결과를 볼까요?">게임 완료 / 결과 보기</button></div>`;
  const cntLine=()=>Object.keys(s.cnt||{}).length?`<div class="note">맞힌 개수: ${Object.keys(s.cnt).filter(k=>P[k]).sort((a,b)=>s.cnt[b]-s.cnt[a]).map(k=>`${esc(pname(k))} ${s.cnt[k]}`).join(' · ')}</div>`:'';
  if(g==='lobby')h=`<div class="q">입장 ${ids().length}명 · 확인 ${ids().filter(k=>P[k].ok).length}명</div><div class="note">각자 폰에서 버튼을 꾹 누르면 큰 화면 이름이 켜지고 ✓가 붙어요</div>${memberRows()}<div class="ctrl">${B('go','공통 설명 화면으로 →','p','intro')}</div>`;
  if(g==='intro')h=`<div class="q">공통 설명</div><div class="note">큰 화면과 친구들 폰에 주의사항이 떠 있어요. 자동 고침·배터리 얘기를 한 번 읽어 주세요.</div><div class="ctrl">${B('go','1번 초성 퀴즈 시작','p','cho')}</div>`;
- if(g==='cho'){const it=IT('cho');h=`<div class="meta"><span>초성 ${QN('cho')}</span></div><div class="q">${esc(it.a)}</div><div class="note">${esc(cho(it.a))}</div><div class="note">① 주제: ${esc(it.c)}<br>② ${esc(it.d)}<br>③ ${esc(it.e)}</div>${bzCtl()}<div class="ctrl">${B('hint',s.hc?'① 공개됨':'힌트 ① 주제','ln','c',s.hc)}${B('hint',s.hd?'② 공개됨':'힌트 ②','ln','d',s.hd)}${B('hint',s.he?'③ 공개됨':'힌트 ③','ln','e',s.he)}</div>${qnav(D.cho.length)}${cntLine()}${endBtn}`}
- if(g==='quiz'){const it=IT('quiz');h=`<div class="meta"><span>상식 ${QN('quiz')} · ${it.o.length?'객관식':'주관식'}</span></div><div class="note">${esc(it.q)}</div><div class="q">${esc(it.a)}</div>${it.n?`<div class="note">${esc(it.n)}</div>`:''}${bzCtl()}${qnav(D.quiz.length)}${cntLine()}${endBtn}`}
+ if(g==='cho'){const it=IT('cho');h=`<div class="meta"><span>초성 ${QN('cho')}</span></div><div class="q">${esc(it.a)}</div><div class="note">${esc(choOf(it))}</div><div class="note">① 주제: ${esc(it.c)}<br>② ${esc(it.d)}<br>③ ${esc(it.e)}</div>${bzCtl()}<div class="ctrl">${B('hint',s.hc?'① 공개됨':'힌트 ① 주제','ln','c',s.hc)}${B('hint',s.hd?'② 공개됨':'힌트 ②','ln','d',s.hd)}${B('hint',s.he?'③ 공개됨':'힌트 ③','ln','e',s.he)}</div>${qnav(D.cho.length)}${cntLine()}${endBtn}`}
+ if(g==='quiz'){const it=IT('quiz');h=`<div class="meta"><span>상식 ${QN('quiz')}</span></div><div class="note">${esc(it.q)}</div><div class="q">${esc(it.a)}</div>${it.n?`<div class="note">${esc(it.n)}</div>`:''}<div class="note">① ${esc(it.h1)}<br>② ${esc(qh2(it))}<br>③ ${esc(qh3(it))}</div>${bzCtl()}<div class="ctrl">${B('hint',s.hc?'① 공개됨':'힌트 ①','ln','c',s.hc)}${B('hint',s.hd?'② 공개됨':'힌트 ②','ln','d',s.hd)}${B('hint',s.he?'③ 공개됨':'힌트 ③','ln','e',s.he)}</div>${qnav(D.quiz.length)}${cntLine()}${endBtn}`}
  if(g==='face'){const f=IT('face');h=f?`<div class="meta"><span>인물 ${QN('face')}</span><span>확대 ${s.st+1}/4단계</span></div><div class="q">${esc(f.name)}</div>${bzCtl()}<div class="ctrl">${B('wide','더 넓게 보기','ln','',s.st>=3)}</div>${qnav(D.face.length)}${cntLine()}${endBtn}`:'<div class="q">photos.js에 인물 사진이 없어요</div>'+endBtn}
  if(g==='dict'){const t=IT('dict'),dd=s.dict;h=`<div class="meta"><span>받아쓰기 ${QN('dict')}</span>${TM()}</div><div class="q">${esc(t).replace(/\[(.+?)\]/g,'<mark>$1</mark>')}</div>
-  <div class="warn">이 문장을 또박또박 두 번 읽어 주세요. 띄어 읽는 곳은 실제 띄어쓰기대로!</div>
-  <div class="ctrl">${dd.ph==='idle'?B('dstart','작성 시작 (40초)','p',40)+B('dstart','60초','ln',60):dd.ph==='write'?B('dgrade','지금 마감하고 채점','badb'):'<div class="note">채점 완료 · '+(Object.keys(dd.res||{}).map(k=>esc(pname(k))+' '+Math.round((dd.res[k].acc??0)*100)+'%').join(', ')||'제출 없음')+'</div>'}</div>
+  <div class="ctrl">${B('read','읽어 주기','p','n')}${B('read','천천히 한 번 더','ln','slow')}</div>
+  <div class="ctrl">${dd.ph==='idle'?B('dstart','작성 시작 (40초)','p',40)+B('dstart','60초','ln',60):dd.ph==='write'?B('tplus','+5초','ln')+B('dgrade','지금 마감하고 채점','badb'):'<div class="note">채점 완료 · '+(Object.keys(dd.res||{}).map(k=>esc(pname(k))+' '+Math.round((dd.res[k].acc??0)*100)+'%').join(', ')||'제출 없음')+'</div>'}</div>
   ${s.prac?'':`<div class="ctrl">${B('q','◀ 이전','ln',-1,s.i<=0)}${B('q','다음 문장 ▶','ln',1,s.i>=D.dict.length-1)}</div>`}${cntLine()}${endBtn}`}
  if(g==='mont'){const m=s.mont,np=montPhotos().length;
   if(m.ph==='setup'){const ch=(k,arr,lab)=>`<div class="chips">${arr.map((x,i)=>`<button class="${m[k]===x?'on':''}" data-c="mset" data-v='${JSON.stringify({[k]:x})}'>${esc(lab[i])}</button>`).join('')}</div>`;
    h=`<div class="q">몽타주 설정</div><div class="lab">얼굴</div>${ch('src',['gen','photo'],['자동 생성 얼굴',`photos.js 사진 (${np}장)`])}${m.src==='gen'?`<div class="lab">난이도</div>${ch('diff',[0,1,2],['쉬움','보통','어려움'])}`:''}
-   <div class="lab">장수</div>${ch('len',[20,30,40],['20장','30장','40장'])}<div class="lab">속도</div>${ch('speed',[1.5,2,3],['1.5초','2초','3초'])}
-   <div class="note">가장 먼저 누른 사람만 +1, 다시 나온 얼굴이 아닌데 누르면 -1. 한 장에 한 번씩만 누를 수 있어요.</div><div class="ctrl">${B('mstart',s.prac?'연습 시작 (10장, 3초 뒤)':'시작 (3초 뒤)','p','',m.src==='photo'&&np<10)}</div>${cntLine()}${endBtn}`}
+   <div class="lab">장수</div>${ch('len',[20,30,40],['20장','30장','40장'])}<div class="lab">속도</div>${ch('speed',[2,3,4,5],['2초','3초','4초','5초'])}
+   <div class="note">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개, 처음 나온 얼굴에 누르면 -1개. 끝까지 진행돼요. 순위 1~3위 5·4·3포인트.</div><div class="ctrl">${B('mstart',s.prac?'연습 시작 (10장, 3초 뒤)':'시작 (3초 뒤)','p','',m.src==='photo'&&np<10)}</div>${cntLine()}${endBtn}`}
   else if(m.ph==='run'){const it=m.seq[m.i];h=`<div class="meta"><span>${m.i+1}/${m.seq.length}</span><span>${it&&it.rep?'지금: 다시 나온 얼굴':'지금: 처음 나온 얼굴'}</span></div><div class="mframe">${slide(it)}</div>${cntLine()}<div class="ctrl">${B('mstop','중단','ln')}</div>`}
   else h=`<div class="q">몽타주 ${s.prac?'연습 ':''}끝</div>${cntLine()}<div class="ctrl">${B('mset',s.prac?'연습 한 번 더':'다시 하기','ln',{ph:'setup'})}</div>${endBtn}`}
  if(g==='speed'){const sp=s.sp,tn=['A팀','B팀'];
@@ -517,7 +533,7 @@ function renderHost(){if(!S){$('#app').innerHTML='<div class="stage"><div class=
    <div class="ctrl">${B('sprandom','무작위로 나누기','ln')}</div><div class="note">현재 점수 A팀 ${sp.res[0]} : ${sp.res[1]} B팀</div>
    <div class="lab">도전 팀</div><div class="chips">${[0,1].map(t=>`<button class="${sp.turn===t?'on':''}" data-c="spset" data-v='${JSON.stringify({turn:t,exp:null})}'>${tn[t]}</button>`).join('')}</div>
    <div class="lab">설명자 (그 사람 폰에 제시어가 떠요)</div><div class="chips">${mem.map(k=>`<button class="${sp.exp===k?'on':''}" data-c="spset" data-v='${JSON.stringify({exp:k})}'>${esc(pname(k))}</button>`).join('')||'<span class="note">이 팀에 사람이 없어요</span>'}</div>
-   <div class="lab">주제</div><div class="chips">${D.speed.map((d,i)=>`<button class="${sp.cat===i?'on':''}" data-c="spset" data-v='${JSON.stringify({cat:i})}'>${esc(d.c)}</button>`).join('')}</div>
+   <div class="note">제시어는 모든 주제에서 무작위로 나와요</div>
    <div class="lab">시간</div><div class="chips">${[60,90,120].map(x=>`<button class="${sp.dur===x?'on':''}" data-c="spset" data-v='${JSON.stringify({dur:x})}'>${x}초</button>`).join('')}</div>
    <div class="ctrl">${B('spgo',s.prac?`${tn[sp.turn]} 연습 시작 (30초)`:`${tn[sp.turn]} 시작`,'p','',!sp.exp)}</div>${endBtn}`}
   else if(sp.ph==='run')h=`<div class="meta"><span>${tn[sp.turn]} · ${esc(pname(sp.exp))}</span>${TM()}</div><div class="big" style="font-size:3rem">${esc(sp.ws[sp.k]||'')}</div><div class="note c">맞힘 ${sp.got.length} · 패스 ${sp.pass} — 설명자 폰에서 누르지만 여기서도 가능</div><div class="ctrl">${B('sppass','패스','ln')}${B('spok','정답!','okb')}</div><div class="ctrl">${B('spstop','여기서 끝내기','ln')}</div>`;
@@ -526,22 +542,22 @@ function renderHost(){if(!S){$('#app').innerHTML='<div class="stage"><div class=
   if(s.awarded)h=`<div class="q">${esc(GN[s.bf])} 점수 확정</div><div class="rows">${rankRows(Object.fromEntries(ids().map(k=>[k,s.score[k]||0])),fs)}</div><div class="ctrl">${B('next',s.bf==='speed'?'최종 순위 (게임 끝난 척)':'다음 게임 ▶','p')}</div>`;
   else{h=`<div class="q">${esc(GN[s.bf])} 점수 정산</div>
    ${s.bf==='speed'?`<div class="note">A팀 ${s.sp.res[0]} : ${s.sp.res[1]} B팀 — 이긴 팀 전원에게</div><div class="row"><span class="nm">이긴 팀 1인당</span><input type="number" inputmode="numeric" id="tpts" value="${s.tpts??2}"></div>${B('tpts','다시 계산','ln','__tpts')}`
-    :`<div class="note">맞힌 개수 1~3위 점수 (같은 개수는 같은 순위)</div><div class="ptrow">${[0,1,2].map(i=>`<label>${i+1}위<input type="number" inputmode="numeric" id="pt${i}" value="${(s.pts||[3,2,1])[i]}"></label>`).join('')}</div>${B('pts','다시 계산','ln','__pts')}`}
-   <div class="lab">사람별 점수 (직접 고칠 수 있어요)</div><div class="rows">${ids().map(k=>`<div class="row"><span class="nm">${esc(pname(k))}${s.bf!=='speed'?` <span class="note">${(s.cnt||{})[k]||0}개</span>`:` <span class="note">${['A','B'][s.sp.team[k]]??'-'}팀</span>`}</span><input type="number" inputmode="decimal" step="0.1" data-aw="${esc(k)}" value="${a[k]||0}"></div>`).join('')}</div>
+    :`<div class="note">맞힌 개수 1~3위 점수 (같은 개수는 같은 순위)</div><div class="ptrow">${[0,1,2].map(i=>`<label>${i+1}위<input type="number" inputmode="numeric" id="pt${i}" value="${(s.bf==='mont'?(s.ptsM||[5,4,3]):(s.pts||[3,2,1]))[i]}"></label>`).join('')}</div>${B('pts','다시 계산','ln','__pts')}`}
+   <div class="lab">사람별 점수 (직접 고칠 수 있어요)</div><div class="rows">${ids().map(k=>`<div class="row"><span class="nm">${esc(pname(k))}${s.bf!=='speed'?` <span class="note">${gc((s.cnt||{})[k]||0)}</span>`:` <span class="note">${['A','B'][s.sp.team[k]]??'-'}팀</span>`}</span><input type="number" inputmode="decimal" step="0.1" data-aw="${esc(k)}" value="${esc(AWV[k]??(a[k]||0))}"></div>`).join('')}</div>
    <div class="ctrl">${B('award','점수 확정','p','__award')}</div>`}}
  if(g==='final')h=`<div class="q">최종 순위가 큰 화면에 떠 있어요</div><div class="note">분위기 잡고 나서 보너스 게임 시작!</div><div class="ctrl">${B('go','보너스 · 하락 상금 시작','p','drop')}</div>`;
  if(g==='drop'){const d=s.drop;
   if(d.ph==='setup'){const ch=(k,arr,lab)=>`<div class="chips">${arr.map((x,i)=>`<button class="${d[k]===x?'on':''}" data-c="dset" data-v='${JSON.stringify({[k]:x})}'>${esc(lab(x))}</button>`).join('')}</div>`;
-   h=`<div class="q">하락 상금 설정</div><div class="lab">판 수</div>${ch('rounds',[2,3,4],x=>x+'판')}<div class="lab">시작 금액</div>${ch('max',[10000,20000,30000],won)}<div class="lab">내려가는 단위</div>${ch('step',[500,1000,2000],won)}<div class="lab">간격</div>${ch('intv',[1.5,2,3],x=>x+'초')}
-   <div class="note">각자 폰에서 원하는 순간 누르기. ${d.rounds}판 통틀어 1번만, 그 판에서 가장 늦게 누른 사람만 그 금액을 받아요. 결과는 마지막에 공개.</div><div class="ctrl">${B('dready','연습 판 준비','p')}</div>`}
+   h=`<div class="q">하락 상금 설정</div><div class="lab">판 수</div>${ch('rounds',[2,3,4],x=>x+'판')}<div class="lab">시작 금액</div>${ch('max',[20000,25000,30000],won)}<div class="lab">내려가는 단위</div>${ch('step',[500,1000,2000],won)}<div class="lab">간격</div>${ch('intv',[1.5,2,3],x=>x+'초')}
+   <div class="note">각자 폰에서 원하는 순간 누르기. ${d.rounds}판 통틀어 1번만, 그 판에서 가장 늦게 누른 사람만 그 금액을 받아요. 결과는 마지막에 공개.</div><div class="ctrl">${s.rules?B('dready','연습 판 준비','p'):B('rules','게임 설명 보기 →','p')}</div>`}
   else if(d.ph==='ready')h=`<div class="q">${s.prac?'연습 판':d.r+'/'+d.rounds+'판'}</div><div class="ctrl">${B('dgo','시작 (3초 뒤)','p')}</div>${s.prac?`<div class="ctrl">${B('pracEnd','연습 건너뛰고 본게임','ln')}</div>`:''}`;
   else if(d.ph==='pracDone')h=`<div class="q">연습 끝</div><div class="ctrl">${B('dready','연습 한 번 더','ln')}${B('pracEnd','본게임 1판 준비','p')}</div>`;
   else if(d.ph==='count'){const e=d.r;h=`<div class="q">${s.prac?'연습':d.r+'판'} 진행 중 · ${won(d.cur)}</div><div class="note">누른 사람은 마지막에 공개돼요 (사회자 화면에도 안 보여요)</div>`}
   else if(d.ph==='roundEnd')h=`<div class="q">${d.r}판 끝</div><div class="ctrl">${B('dnext',d.r>=d.rounds?'결과 공개 화면으로':'다음 판','p')}</div>`;
   else h=`<div class="q">결과 공개 ${d.rv}/${d.log.length}</div><div class="ctrl">${B('drv','한 판씩 공개','p','',d.rv>=d.log.length)}</div>`}
- if(s.rules&&RULES(s.drop)[g])h=`<div class="q">${esc(GN[g])} · 설명</div><div class="note">큰 화면과 폰에 게임 방법이 떠 있어요. 읽어 준 다음 연습으로 넘어가요.</div><ol class="rules" style="font-size:1rem">${RULES(s.drop)[g].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="ctrl">${B('rulesEnd','설명 끝 → 연습 시작','p')}</div>`;
+ if(s.rules&&RULES(s.drop)[g]&&g!=='drop')h=`<div class="q">${esc(GN[g])} · 설명</div><div class="note">큰 화면과 폰에 게임 방법이 떠 있어요. 읽어 준 다음 연습으로 넘어가요.</div><ol class="rules" style="font-size:1rem">${RULES(s.drop)[g].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="ctrl">${B('rulesEnd',g==='speed'?'설명 끝 → 팀 나누기':'설명 끝 → 연습 시작','p')}</div>`;
  const vopts=(VLIST||[]).map(n=>`<option value="${esc(n)}"${n===s.voice?' selected':''}>${esc(n)}</option>`).join('');
- const sound=`<div class="lab">소리</div><div class="row" style="background:none;padding:0"><span class="nm" style="min-width:3em">볼륨</span><input type="range" id="vol" min="0" max="100" step="5" value="${Math.round((s.vol??.8)*100)}" style="flex:1;padding:0"><span class="note">${Math.round((s.vol??.8)*100)}</span></div><div class="ctrl">${B('sfxtest','효과음 테스트','ln')}</div>`;
+ const sound=`<div class="lab">소리</div><div class="row" style="background:none;padding:0"><span class="nm" style="min-width:3em">볼륨</span><input type="range" id="vol" min="0" max="100" step="5" value="${Math.round((s.vol??.8)*100)}" style="flex:1;padding:0"><span class="note">${Math.round((s.vol??.8)*100)}</span></div><div class="ctrl">${B('sfxtest','효과음 테스트','ln')}${B('saytest','목소리 미리 듣기','ln')}</div><div class="lab">받아쓰기 목소리 (큰 화면 노트북에 있는 목소리)</div><select id="voice" style="font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);width:100%"><option value="">자동 (가장 자연스러운 목소리)</option>${vopts}</select><div class="note">큰 화면을 마이크로소프트 엣지로 열면 'Natural'이 붙은 아나운서 같은 목소리를 고를 수 있어요.</div>`;
  $('#app').innerHTML=`<div class="top"><div class="logo">사회자</div><span class="chip">${esc(GN[g]||'')}</span>${MOCK?'<span class="chip">테스트 모드</span>':''}</div><div class="stage">${h}</div><details id="more" style="margin-top:12px"${navOpen?" open":""}><summary style="cursor:pointer;font-weight:700">참가자 관리 · 게임 바로 이동 · 기타</summary><div class="stage" style="min-height:0;margin-top:8px"><div class="lab">참가자 ${ids().length}명 (● 접속 ○ 끊김 ✓ 연결 확인)</div>${memberRows()}<div class="note">실수로 나간 친구는 같은 이름을 다시 넣으면 점수 그대로 들어와요 (연결이 끊긴 이름만). 집에 간 친구는 삭제하면 돼요.</div>${sound}<div class="lab">게임 바로 이동</div>${nav}<div class="ctrl">${B('reset','전체 초기화 (참가자·점수 모두 삭제)','badb','',false)}</div></div></details>`;tickUI()}
 
 // ============ 참가자 폰 ============
@@ -563,9 +579,9 @@ function renderPlayer(){
  const head=`<div class="top"><div class="logo">${esc(P[me].name)}</div>${s&&s.prac&&s.g!=='lobby'?'<span class="chip pr">연습</span>':''}<span class="chip">${fs(myScore)}</span></div>`;
  if(!s||s.g==='lobby')h=`<div class="q c">입장 완료!</div><div class="note c">버튼을 꾹 누르고 있으면 큰 화면에 내 이름이 켜져요</div><button class="buzz hold${HOLD?' on':''}" data-hold="1">${HOLD?'연결됨!':'꾹 누르기'}<small>${HOLD?'큰 화면에서 내 이름 확인':P[me].ok?'확인 완료 · 다시 눌러도 돼요':'연결 확인'}</small></button><div class="note c">이 화면을 켜 둔 채로 기다려 주세요</div>`;
  else if(s.g==='intro')h=`<div class="q c">시작 전에 확인!</div><div class="intro">${INTRO.map((x,i)=>`<div class="ib"><b>${i+1}</b><div><div class="it">${esc(x[0])}</div><div class="id">${esc(x[1])}</div></div></div>`).join('')}</div>`;
- else if(s.rules&&RULES(s.drop)[s.g])h=`<div class="q c">${s.g==='drop'?'보너스 게임!':esc(GN[s.g])}</div><ol class="rules">${RULES(s.drop)[s.g].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="note c">곧 연습 한 판을 해요</div>`;
+ else if(s.rules&&RULES(s.drop)[s.g])h=`<div class="q c">${s.g==='drop'?'보너스 게임!':esc(GN[s.g])}</div><ol class="rules">${RULES(s.drop)[s.g].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${s.g==='drop'?`<button class="buzz hold${HOLD?' on':''}" data-hold="1">${HOLD?'연결됨!':'꾹 누르기'}<small>${HOLD?'큰 화면에서 내 이름 확인':P[me].ok?'확인 완료':'연결 확인'}</small></button>`:''}<div class="note c">${s.g==='speed'?'곧 팀을 나눠요':'곧 연습 한 판을 해요'}</div>`;
  else if(BUZZG.includes(s.g)){const it=s.g==='quiz'?IT('quiz'):null,ci=s.g==='cho'?IT('cho'):null;const mine=s.buzz&&s.buzz.pid===me,locked=s.locked&&s.locked[me];
-  h=`<div class="meta"><span>${esc(GN[s.g])}</span><span>${s.prac?'연습':s.i+1+'번'}</span></div>${it?`<div class="note">${esc(it.q)}</div>`:''}${ci?`<div class="q c" style="font-size:1.8rem">${esc(cho(ci.a))}</div>${s.hc?`<div class="note c"><b>주제 · ${esc(ci.c)}</b></div>`:''}${s.hd?`<div class="note c">힌트 2 · ${esc(ci.d)}</div>`:''}${s.he?`<div class="note c">힌트 3 · ${esc(ci.e)}</div>`:''}`:''}
+  h=`<div class="meta"><span>${esc(GN[s.g])}</span><span>${s.prac?'연습':s.i+1+'번'}</span></div>${it?`<div class="note">${esc(it.q)}</div>${s.hc?`<div class="note c"><b>힌트 1 · ${esc(it.h1)}</b></div>`:''}${s.hd?`<div class="note c">힌트 2 · ${esc(qh2(it))}</div>`:''}${s.he?`<div class="note c">힌트 3 · ${esc(qh3(it))}</div>`:''}`:''}${ci?`<div class="q c" style="font-size:1.6rem;word-break:break-all">${esc(choOf(ci))}</div>${s.hc?`<div class="note c"><b>힌트 1 · 주제: ${esc(ci.c)}</b></div>`:''}${s.hd?`<div class="note c">힌트 2 · ${esc(ci.d)}</div>`:''}${s.he?`<div class="note c">힌트 3 · ${esc(ci.e)}</div>`:''}`:''}
   ${mine?`<div class="banner"><span>내 차례!</span><small>정답을 외치세요</small></div>`:s.buzz?`<div class="note c">${esc(pname(s.buzz.pid))}님이 먼저 눌렀어요</div>`:''}
   <button class="buzz" data-c="buzz" ${(!s.open||locked||s.rev)?'disabled':''}>부저<small>${locked?'이번 문제는 기회 끝':s.rev?'정답 공개됨':s.open?'먼저 누르면 답할 기회!':'잠시 기다려요'}</small></button>
   <div class="note c">이 게임에서 맞힌 개수: ${(s.cnt&&s.cnt[me])||0}</div>`}
@@ -580,9 +596,10 @@ function renderPlayer(){
    <button class="buzz" data-c="mbuzz" ${(!m.started||pressed)?'disabled':''}>다시 나왔다!<small>${pressed?'눌렀어요':'큰 화면을 보세요'}</small></button>`}}
  else if(s.g==='speed'){const sp=s.sp,t=sp.team[me],tn=['A팀','B팀'];
   if(sp.ph==='run'&&sp.exp===me)h=`<div class="meta"><span>내가 설명자!</span>${TM()}</div><div class="big" style="font-size:clamp(2.6rem,14vw,5rem)">${esc(sp.ws[sp.k]||'')}</div><div class="note c">맞힘 ${sp.got.length}</div><div class="ctrl">${B('act','패스','ln','pass')}${B('act','정답!','okb','ok')}</div>`;
+  else if(sp.ph==='run'&&t!==undefined&&t!==sp.turn)h=`<div class="meta"><span>상대 ${tn[sp.turn]} 차례 · 정답 미리보기</span>${TM()}</div><div class="big" style="font-size:clamp(2.4rem,12vw,4.5rem)">${esc(sp.ws[sp.k]||'')}</div><div class="note c">쉿! 상대 팀에게 보여 주지 마세요 · 맞힘 ${sp.got.length}</div>`;
   else h=`<div class="q c mid">나는 ${t===undefined?'팀 미정':tn[t]}</div><div class="note c">${sp.ph==='run'?`${tn[sp.turn]} 도전 중 · 설명자 ${esc(pname(sp.exp))}`:`A팀 ${sp.res[0]} : ${sp.res[1]} B팀`}</div>`}
  else if(s.g==='drop'){const d=s.drop,used=!s.prac&&((d.used&&d.used[me]!==undefined)||Object.values(myPress).some(Boolean));const pr=s.prac?(pracPress===d.startAt?pracAmt:0):myPress[d.r];
-  if(d.ph==='count'){const pre=now()<d.startAt;h=`<div class="meta"><span>${d.r}/${d.rounds}판</span></div><div class="big" style="color:var(--acc)">${pre?'준비…':won(d.cur)}</div>
+  if(d.ph==='count'){const pre=now()<d.startAt;h=`<div class="meta"><span>${d.r}/${d.rounds}판</span></div><div class="big" style="color:var(--acc);font-size:clamp(2rem,11vw,3.4rem);white-space:nowrap">${pre?'준비…':won(d.cur)}</div>
    <button class="buzz" data-c="press" ${(used||pre||(s.prac&&pr))?'disabled':''}>${pr?'눌렀어요':'지금 누르기'}<small>${pr?won(pr)+'에 눌렀어요':used?'이미 기회를 썼어요':'전체 판 통틀어 1번!'}</small></button>`}
   else h=`<div class="q c mid">${d.ph==='setup'?'보너스 게임!':d.ph==='pracDone'?'연습 끝!':d.ph==='ready'?(s.prac?'연습 판 곧 시작':`${d.r}판 곧 시작`):d.ph==='roundEnd'?`${d.r}판 끝`:'결과는 큰 화면에서!'}</div><div class="note c">${used?'기회를 이미 썼어요':'아직 기회가 남아 있어요'}</div>`}
  else h=`<div class="q c mid">${esc(GN[s.g]||'')}</div><div class="note c">큰 화면을 봐 주세요 · 내 점수 ${fs(myScore)}</div>`;
@@ -602,8 +619,9 @@ async function onAct(b,e){const c=b.dataset.c;let v=b.dataset.v;
   if(c==='reset'){if(confirm('참가자·점수를 모두 지울까요?'))send('reset');return}
   if(v==='__pts')return send('pts',[0,1,2].map(i=>+$('#pt'+i).value||0));
   if(v==='__tpts')return send('tpts',+$('#tpts').value||0);
-  if(c==='pen'||c==='penundo'){const el=document.getElementById('pen_'+v);const d=Math.abs(r1(el&&el.value));if(!d)return toast('점수를 0.1 단위로 적어 주세요');el.value='';return send('pen',{k:v,d:c==='pen'?d:-d})}
-  if(v==='__award'){const a={};document.querySelectorAll('[data-aw]').forEach(i=>a[i.dataset.aw]=+i.value||0);return send('award',a)}
+  if(c==='pen'||c==='penundo'){const row=b.closest('.row');const el=(row&&row.querySelector('.pen'))||document.getElementById('pen_'+v);const d=Math.abs(r1((el&&el.value)||PENV[v]));if(!d)return toast('점수를 0.1 단위로 적어 주세요');if(el)el.value='';delete PENV[v];toast((c==='pen'?'벌점 ':'되돌리기 ')+d+'포인트 보냈어요');return send('pen',{k:v,d:c==='pen'?d:-d})}
+  if(v==='__award'){const a={};document.querySelectorAll('[data-aw]').forEach(i=>{const k=i.dataset.aw;a[k]=+(AWV[k]??i.value)||0});for(const k in AWV)delete AWV[k];return send('award',a)}
+  if(v==='__pts'||v==='__tpts'){for(const k in AWV)delete AWV[k]}
   return send(c,v)}
  if(MODE==='player'){
   if(c==='join'){const n=((await settle($('#nm')))||'').trim().slice(0,10);if(!n)return toast('이름을 적어 주세요');const ex=ids().find(k=>P[k].name===n);
@@ -622,10 +640,11 @@ document.addEventListener('compositionend',e=>{if(e.target.id==='dict'&&S&&S.dic
 // 게임 중 화면 꺼짐 방지 (지원하는 폰에서만: 안드로이드 크롬, iOS 16.4 이상)
 let wl=null;const keepAwake=async()=>{try{if(!wl&&'wakeLock' in navigator&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(_){}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});document.addEventListener('pointerdown',keepAwake,{passive:true});
-let rq=false;function render(){if(rq)return;rq=true;setTimeout(()=>{rq=false;const a=document.activeElement;
+let rq=false,PDOWN=false;document.addEventListener('pointerdown',()=>{PDOWN=true},true);['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{if(PDOWN){PDOWN=false;setTimeout(render,120)}},true));
+function render(){if(rq)return;rq=true;setTimeout(()=>{rq=false;if(PDOWN&&MODE!=='display')return;const a=document.activeElement;
  if(a&&a.tagName==='INPUT'&&(MODE==='host'||a.id==='nm'||(a.id==='dict'&&S&&S.g==='dict'&&S.dict&&S.dict.ph==='write')))return;
  window.renderFn&&window.renderFn()},16)}
-document.addEventListener('focusout',()=>setTimeout(render,50));window.addEventListener('load',()=>render());
+document.addEventListener('focusout',()=>setTimeout(render,350));window.addEventListener('load',()=>render());
 if(MODE==='player')myPress=LS.get('pg_press_'+ROOM+SLOT,{})||{};
 if(MODE==='display')await runDisplay();else if(MODE==='host')runHost();else runPlayer();
 render();
