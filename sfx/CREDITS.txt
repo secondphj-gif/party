@@ -1,1 +1,4 @@
 sfx/*.mp3 (buzz, correct, wrong, tick, hint, timeup): Kenney "Interface Sounds" (kenney.nl), CC0 1.0 — via github.com/Calinou/kenney-interface-sounds
+
+drumroll.mp3, drumroll_long.mp3, fanfare.mp3, fanfare_big.mp3
+- Mixkit (https://mixkit.co) free sound effects: Drum Roll (#566), Tension and suspense drum roll (#577), Successful horns fanfare (#722), Grand brass fanfare (#631). Mixkit Sound Effects Free License. 개인 파티용.

@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="config.js?v=1204a"></script>
-<script src="photos.js?v=1204a"></script>
+<script src="photos.js?v=1204b"></script>
 <style>
 /* 방송국 퀴즈쇼 세트 — 코발트 무대, 흰 카드, 핫핑크 강조. 큰 화면·사회자 폰·참가자 폰 세 가지 화면 */
 :root{--bg:#2340e0;--bg2:#1a31b8;--card:#fff;--ink:#0f1430;--sub:#5a6282;--line:#e2e6f5;--soft:#ffe6ef;--acc:#ff3d7f;--ok:#12b981;--bad:#e11d48;--gold:#ffc83d}
@@ -251,14 +251,25 @@ function faceSVG(f){const sk=SK[f.s]||SK[0],hc=HC[f.hc]||HC[0],dk='#1d1b22',st=(
  if(f.g===1)o+=`<circle cx="77" cy="100" r="16" stroke="#222" stroke-width="3" fill="none"/><circle cx="123" cy="100" r="16" stroke="#222" stroke-width="3" fill="none"/>`+st('M93 100 L107 100',3,'#222');
  if(f.g===2)o+=`<rect x="59" y="88" width="36" height="24" rx="5" stroke="#222" stroke-width="3" fill="none"/><rect x="105" y="88" width="36" height="24" rx="5" stroke="#222" stroke-width="3" fill="none"/>`+st('M95 98 L105 98',3,'#222');
  return o+'</svg>'}
-const montPhotos=()=>(PH.mont||[]).filter(Boolean);
-function buildSeq(src,diff,L){const R=Math.round(L*.25),seq=[],shown=new Set(),srcUsed=new Set();
- const pos=new Set(shuffle([...Array(L).keys()].slice(3)).slice(0,R));const photos=shuffle(montPhotos().slice());let pi=0;
+const montPhotos=()=>(PH.mont||[]).filter(Boolean).map(x=>typeof x==='string'?{u:x,p:personOf(x)}:x);
+const personOf=s=>{const b=String(s).split('/').pop().replace(/\.[^.]+$/,'');let n=b;try{n=decodeURIComponent(b)}catch(e){}n=n.normalize('NFC');return n.replace(/[\s_\-]*\(?\d+\)?$/,'').trim()||n};
+const hashS=s=>{let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)}return x>>>0};
+async function loadPhotos(){const IMGX=/\.(jpe?g|png|webp|gif)$/i;
+ const face=(PH.face||[]).filter(f=>f&&f.src).map(f=>({...f,name:f.name||personOf(f.src)}));const mont=montPhotos();
+ const m=location.hostname.match(/^([\w-]+)\.github\.io$/);
+ if(m){const repo=location.pathname.split('/').filter(Boolean)[0]||(m[1]+'.github.io');
+  const ls=async d=>{try{const r=await Promise.race([fetch(`https://api.github.com/repos/${m[1]}/${repo}/contents/images/${d}`),new Promise((_,j)=>setTimeout(()=>j('t'),5000))]);if(!r.ok)return[];const j=await r.json();return Array.isArray(j)?j.filter(x=>x.type==='file'&&IMGX.test(x.name)).map(x=>'images/'+d+'/'+encodeURIComponent(x.name)):[]}catch(e){return[]}};
+  const [fa,mo]=await Promise.all([ls('face'),ls('mont')]);
+  const hf=new Set(face.map(f=>f.src));fa.forEach(u=>{if(!hf.has(u))face.push({src:u,name:personOf(u)})});
+  const hm=new Set(mont.map(x=>x.u));mo.forEach(u=>{if(!hm.has(u))mont.push({u,p:personOf(u)})})}
+ face.sort((a,b)=>hashS(a.src)-hashS(b.src)||(a.src<b.src?-1:1));D.face=face;PH.mont=mont}
+function buildSeq(src,diff,L,alt){const R=Math.round(L*.25),seq=[],shown=new Set(),srcUsed=new Set();
+ const pos=new Set(shuffle([...Array(L).keys()].slice(3)).slice(0,R));const grp={};montPhotos().forEach(x=>(grp[x.p]=grp[x.p]||[]).push(x.u));const people=shuffle(Object.keys(grp));let pi=0;
  for(let p=0;p<L;p++){
   if(pos.has(p)){const cand=seq.map((x,j)=>j).filter(j=>j<=p-2&&!seq[j].rep&&!srcUsed.has(seq[j].k));
-   if(cand.length){const j=cand[rnd(cand.length)];srcUsed.add(seq[j].k);seq.push({...seq[j],rep:1});continue}}
+   if(cand.length){const j=cand[rnd(cand.length)];srcUsed.add(seq[j].k);const o=seq[j];let u=o.u;if(o.u&&alt){const oth=(grp[o.p]||[]).filter(x=>x!==o.u);if(oth.length)u=oth[rnd(oth.length)]}seq.push({...o,u,rep:1});continue}}
   let it=null;
-  if(src==='photo'){if(pi>=photos.length)break;const u=photos[pi++];it={k:u,u}}
+  if(src==='photo'){if(pi>=people.length)break;const pp=people[pi++],arr=grp[pp];it={k:pp,p:pp,u:arr[rnd(arr.length)]}}
   else{const lk=[0,.3,.6][diff];for(let t=0;t<50&&!it;t++){const base=seq.length&&Math.random()<lk?seq[rnd(seq.length)].f:null;const f=base?look(base):rndFace(),k=fkey(f);if(!shown.has(k))it={k,f}}}
   if(!it)break;shown.add(it.k);seq.push(it)}
  return seq}
@@ -327,7 +338,7 @@ function proposal(){const g=S.bf,pts=g==='mont'?(S.ptsM||[5,4,3]):(S.pts||[3,2,1
 
 // Firebase는 빈 객체·배열을 저장하지 않아서, 받은 상태에 기본값을 다시 채워요
 const fresh=()=>({g:'lobby',i:0,bk:1,open:false,buzz:null,locked:{},rev:false,hc:false,hd:false,he:false,prac:false,rules:false,flash:null,vol:0.8,voice:'',cnt:{},timer:null,st:0,score:{},pts:[3,2,1],tpts:2,bf:null,award:null,awarded:false,
-  dict:{ph:'idle',res:null},mont:{ph:'setup',src:'gen',diff:1,len:30,speed:3,run:0,seq:[],i:0,next:0,last:null},
+  dict:{ph:'idle',res:null},mont:{ph:'setup',src:'gen',diff:1,alt:false,len:30,speed:3,run:0,seq:[],i:0,next:0,last:null},
   sp:{team:{},turn:0,exp:null,cat:0,dur:90,ph:'setup',ws:[],k:0,got:[],pass:0,res:[0,0],used:[]},
   drop:{ph:'setup',rounds:3,r:1,max:20000,step:1000,intv:2,cur:0,next:0,used:{},log:[],rv:0}});
 const deep=(d,v)=>{if(Array.isArray(d))return Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):JSON.parse(JSON.stringify(d)));
@@ -356,10 +367,13 @@ async function runDisplay(){
  const unlock=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!mg){mg=ac.createGain();const cp=ac.createDynamicsCompressor();mg.connect(cp);cp.connect(ac.destination)}setVol();ac.resume()}catch(e){}};
  window.tone=(f,d=.12,v=.2,type='triangle',at=0)=>{if(!ac||!mg)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(mg);const t=ac.currentTime+at;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.min(1,v*2.2),t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}};
  const noise=(at,d,v)=>{if(!ac||!mg)return;try{const n=ac.sampleRate*d,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=1800;s.buffer=b;s.connect(f);f.connect(g);g.connect(mg);const t=ac.currentTime+at;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.start(t);s.stop(t+d)}catch(e){}};
- const drumroll=(dur=2.2)=>{for(let x=0;x<dur;x+=.055)noise(x,.05,.15+.5*(x/dur));noise(dur,.9,.9);tone(98,.6,.6,'sine',dur)};
- const fanfare=(at=0)=>{[[523,0],[659,.14],[784,.28],[1047,.42]].forEach(([f,t])=>tone(f,.25,.45,'sawtooth',at+t));[523,659,784,1047].forEach(f=>tone(f,1.3,.3,'triangle',at+.6))};
- window.drumroll=drumroll;window.fanfare=fanfare;
- const SFXB={};const loadSfx=async()=>{if(!ac)return;for(const n of ['buzz','correct','wrong','tick','hint','timeup']){if(SFXB[n])continue;try{const r=await fetch('sfx/'+n+'.mp3');SFXB[n]=await ac.decodeAudioData(await r.arrayBuffer())}catch(e){}}};
+ const drumroll0=(dur=2.2)=>{for(let x=0;x<dur;x+=.055)noise(x,.05,.15+.5*(x/dur));noise(dur,.9,.9);tone(98,.6,.6,'sine',dur)};
+ const fanfare0=(at=0)=>{[[523,0],[659,.14],[784,.28],[1047,.42]].forEach(([f,t])=>tone(f,.25,.45,'sawtooth',at+t));[523,659,784,1047].forEach(f=>tone(f,1.3,.3,'triangle',at+.6))};
+ const playBuf=(n,at=0,off=0,vol=1.2)=>{try{if(ac&&mg&&SFXB[n]){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SFXB[n];g.gain.value=vol;s.connect(g);g.connect(mg);s.start(ac.currentTime+Math.max(0,at),Math.max(0,off));return true}}catch(e){}return false};
+const drumroll=(dur=2.2)=>{const n=dur>6?'drumroll_long':'drumroll',hit=n==='drumroll'?3.0:5.4;if(!SFXB[n]||!playBuf(n,Math.max(0,dur-hit),Math.max(0,hit-dur)))drumroll0(dur)};
+const fanfare=(at=0,big=false)=>{if(!playBuf(big?'fanfare_big':'fanfare',at))fanfare0(at)};
+window.drumroll=drumroll;window.fanfare=fanfare;
+ const SFXB={};const loadSfx=async()=>{if(!ac)return;for(const n of ['buzz','correct','wrong','tick','hint','timeup','drumroll','drumroll_long','fanfare','fanfare_big']){if(SFXB[n])continue;try{const r=await fetch('sfx/'+n+'.mp3');SFXB[n]=await ac.decodeAudioData(await r.arrayBuffer())}catch(e){}}};
  const sfx=(n,fb)=>{try{if(ac&&mg&&SFXB[n]){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SFXB[n];g.gain.value=1.4;s.connect(g);g.connect(mg);s.start();return}}catch(e){}fb&&fb()};
  let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));net.set('voices',VOICES.map(v=>v.name).slice(0,30))}catch(e){}};
  try{speechSynthesis.onvoiceschanged=loadV;loadV();setTimeout(loadV,1500)}catch(e){}
@@ -388,7 +402,7 @@ async function runDisplay(){
   case 'vol':{S.vol=Math.max(0,Math.min(1,+v||0));setVol();break}
   case 'voice':{S.voice=String(v||'');break}
   case 'saytest':{say('안녕하세요. 왁자1지껄 신나는 게임에 오신 것을 환영합니다.');return}
-  case 'sfxtest':{const L=['buzz','correct','wrong','hint','timeup'];L.forEach((n,i)=>setTimeout(()=>sfx(n),i*700));setTimeout(()=>{drumroll(1.5);fanfare(1.6)},L.length*700);return}
+  case 'sfxtest':{const L=['buzz','correct','wrong','hint','timeup'];L.forEach((n,i)=>setTimeout(()=>sfx(n),i*700));setTimeout(()=>{drumroll(1.5);fanfare(1.6)},L.length*700);setTimeout(()=>{drumroll(2.2);fanfare(2.4,true)},L.length*700+5500);return}
   case 'pracEnd':{const g=S.g;S.prac=false;S.cnt={};S.i=0;newQ();S.open=BUZZG.includes(g);if(g==='dict')S.dict={ph:'idle',res:null};if(g==='mont')Object.assign(S.mont,{ph:'setup',seq:[],i:0,last:null});if(g==='speed')Object.assign(S.sp,{ph:'setup',res:[0,0],got:[],exp:null});if(g==='drop')Object.assign(S.drop,{ph:'ready',r:1,used:{},log:[],rv:0,plast:null});tone(784,.2,.25);break}
   case 'pen':{const k=v&&v.k,d=r1(v&&v.d);if(!P[k]||!d)return;S.score[k]=r1((S.score[k]||0)-d);S.flash={t:d>0?`${pname(k)} 벌점 -${d}점`:`${pname(k)} 벌점 취소 +${-d}점`,until:now()+4500};tone(d>0?200:660,.4,.3);break}
   case 'q':{if(S.prac)return;const n=len(S.g);S.i=Math.max(0,Math.min(n-1,S.i+(+v)));newQ();S.open=BUZZG.includes(S.g);if(S.g==='dict')S.dict={ph:'idle',res:null};break}
@@ -406,7 +420,7 @@ async function runDisplay(){
   case 'dstart':{S.dict={ph:'write',res:null,dk:'d'+S.i+'_'+Date.now()};setT(+v||40);break}
   case 'dgrade':gradeDict();break;
   case 'mset':Object.assign(S.mont,v||{});break;
-  case 'mstart':{const m=S.mont,seq=buildSeq(m.src,m.diff,S.prac?10:m.len);if(seq.length<6)return toastAll('몽타주 사진이 부족해요');Object.assign(m,{seq,i:0,run:(m.run||0)+1,ph:'run',next:now()+3000,last:null,started:false});S.cnt={};say('3, 2, 1');break}
+  case 'mstart':{const m=S.mont,seq=buildSeq(m.src,m.diff,S.prac?10:m.len,m.alt);if(seq.length<6)return toastAll('몽타주 사진이 부족해요');seq.forEach(x=>{if(x.u){const im=new Image();im.src=x.u}});Object.assign(m,{seq,i:0,run:(m.run||0)+1,ph:'run',next:now()+3000,last:null,started:false});S.cnt={};say('3, 2, 1');break}
   case 'mstop':S.mont.ph='done';break;
   case 'spteam':{S.sp.team=Object.assign({},S.sp.team,v||{});break}
   case 'sprandom':{const a=shuffle(ids().slice());const t={};a.forEach((k,i)=>t[k]=i%2);S.sp.team=t;break}
@@ -421,13 +435,13 @@ async function runDisplay(){
   case 'pts':{if(S.bf==='mont')S.ptsM=v;else S.pts=v;S.award=proposal();break}
   case 'tpts':{S.tpts=+v;S.award=proposal();break}
   case 'award':{if(S.awarded)return;const a=v||{};for(const k in a){const n=Number(a[k])||0;if(n)S.score[k]=r1((S.score[k]||0)+n)}S.award=a;S.awarded=true;fanfare();break}
-  case 'next':{const j=ORDER.indexOf(S.bf);if(j>=0&&j<ORDER.length-1)return cmd({c:'go',v:ORDER[j+1]});S.g='final';drumroll();fanfare(2.4);break}
-  case 'final':S.g='final';drumroll();fanfare(2.4);break;
+  case 'next':{const j=ORDER.indexOf(S.bf);if(j>=0&&j<ORDER.length-1)return cmd({c:'go',v:ORDER[j+1]});S.g='final';drumroll();fanfare(2.4,true);break}
+  case 'final':S.g='final';drumroll();fanfare(2.4,true);break;
   case 'dset':Object.assign(S.drop,v||{});break;
   case 'dready':S.rules=false;Object.assign(S.drop,{ph:'ready',plast:null});break;
   case 'dgo':{const d=S.drop;if(d.ph!=='ready')return;if(S.prac)net.remove('press/p');Object.assign(d,{ph:'count',cur:d.max,next:now()+3000+d.intv*1000,startAt:now()+3000});[0,1000,2000].forEach(ms=>setTimeout(()=>sfx('tick',()=>tone(660,.1,.3)),ms));setTimeout(()=>sfx('buzz'),3000);break}
   case 'dnext':{const d=S.drop;if(d.r>=d.rounds){d.ph='final';d.rv=0}else{d.r++;d.ph='ready'}break}
-  case 'drv':{S.drop.rv++;if(S.drop.rv>=S.drop.log.length){drumroll(1.6);fanfare(1.8)}else{tone(784,.15,.4);tone(1047,.4,.4,'triangle',.15)}break}
+  case 'drv':{S.drop.rv++;if(S.drop.rv>=S.drop.log.length){drumroll(1.6);fanfare(1.8,true)}else{tone(784,.15,.4);tone(1047,.4,.4,'triangle',.15)}break}
   case 'kick':{net.remove('players/'+v);return}
   case 'score':{S.score[v.k]=(S.score[v.k]||0)+(+v.d||0);break}
   case 'reset':{net.wipe().then(()=>location.reload());return}
@@ -522,7 +536,7 @@ function renderHost(){if(S){const ak=S.g==='board'?S.bf+(S.awarded?'1':'0'):'';i
   ${s.prac?'':`<div class="ctrl">${B('q','◀ 이전','ln',-1,s.i<=0)}${B('q','다음 문장 ▶','ln',1,s.i>=D.dict.length-1)}</div>`}${cntLine()}${endBtn}`}
  if(g==='mont'){const m=s.mont,np=montPhotos().length;
   if(m.ph==='setup'){const ch=(k,arr,lab)=>`<div class="chips">${arr.map((x,i)=>`<button class="${m[k]===x?'on':''}" data-c="mset" data-v='${JSON.stringify({[k]:x})}'>${esc(lab[i])}</button>`).join('')}</div>`;
-   h=`<div class="q">몽타주 설정</div><div class="lab">얼굴</div>${ch('src',['gen','photo'],['자동 생성 얼굴',`photos.js 사진 (${np}장)`])}${m.src==='gen'?`<div class="lab">난이도</div>${ch('diff',[0,1,2],['쉬움','보통','어려움'])}`:''}
+   h=`<div class="q">몽타주 설정</div><div class="lab">얼굴</div>${ch('src',['gen','photo'],['자동 생성 얼굴',`올린 사진 (${np}장 · ${new Set(montPhotos().map(x=>x.p)).size}명)`])}${m.src==='gen'?`<div class="lab">난이도</div>${ch('diff',[0,1,2],['쉬움','보통','어려움'])}`:`<div class="lab">다시 나올 때</div>${ch('alt',[false,true],['같은 사진','같은 사람의 다른 사진'])}<div class="note">사람 수만큼만 새 얼굴이 나와요. ${m.len}장이면 서로 다른 사람 약 ${Math.ceil(m.len*.75)}명이 필요해요.</div>`}
    <div class="lab">장수</div>${ch('len',[20,30,40],['20장','30장','40장'])}<div class="lab">속도</div>${ch('speed',[2,3,4,5],['2초','3초','4초','5초'])}
    <div class="note">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개, 처음 나온 얼굴에 누르면 -1개. 끝까지 진행돼요. 순위 1~3위 5·4·3포인트.</div><div class="ctrl">${B('mstart',s.prac?'연습 시작 (10장, 3초 뒤)':'시작 (3초 뒤)','p','',m.src==='photo'&&np<10)}</div>${cntLine()}${endBtn}`}
   else if(m.ph==='run'){const it=m.seq[m.i];h=`<div class="meta"><span>${m.i+1}/${m.seq.length}</span><span>${it&&it.rep?'지금: 다시 나온 얼굴':'지금: 처음 나온 얼굴'}</span></div><div class="mframe">${slide(it)}</div>${cntLine()}<div class="ctrl">${B('mstop','중단','ln')}</div>`}
@@ -534,7 +548,7 @@ function renderHost(){if(S){const ak=S.g==='board'?S.bf+(S.awarded?'1':'0'):'';i
    <div class="lab">도전 팀</div><div class="chips">${[0,1].map(t=>`<button class="${sp.turn===t?'on':''}" data-c="spset" data-v='${JSON.stringify({turn:t,exp:null})}'>${tn[t]}</button>`).join('')}</div>
    <div class="lab">설명자 (그 사람 폰에 제시어가 떠요)</div><div class="chips">${mem.map(k=>`<button class="${sp.exp===k?'on':''}" data-c="spset" data-v='${JSON.stringify({exp:k})}'>${esc(pname(k))}</button>`).join('')||'<span class="note">이 팀에 사람이 없어요</span>'}</div>
    <div class="note">제시어는 모든 주제에서 무작위로 나와요</div>
-   <div class="lab">시간</div><div class="chips">${[60,90,120].map(x=>`<button class="${sp.dur===x?'on':''}" data-c="spset" data-v='${JSON.stringify({dur:x})}'>${x}초</button>`).join('')}</div>
+   <div class="lab">시간</div><div class="chips">${[60,90,120,150,180].map(x=>`<button class="${sp.dur===x?'on':''}" data-c="spset" data-v='${JSON.stringify({dur:x})}'>${x}초</button>`).join('')}</div><div class="row" style="background:none;padding:0"><input type="number" inputmode="numeric" id="spdur" min="10" max="600" placeholder="직접 입력 (초)" value="${[60,90,120,150,180].includes(sp.dur)?'':sp.dur}" style="flex:1;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line)">${B('spset','적용','ln','__spdur')}</div><div class="note">지금 설정: ${sp.dur}초</div>
    <div class="ctrl">${B('spgo',s.prac?`${tn[sp.turn]} 연습 시작 (30초)`:`${tn[sp.turn]} 시작`,'p','',!sp.exp)}</div>${endBtn}`}
   else if(sp.ph==='run')h=`<div class="meta"><span>${tn[sp.turn]} · ${esc(pname(sp.exp))}</span>${TM()}</div><div class="big" style="font-size:3rem">${esc(sp.ws[sp.k]||'')}</div><div class="note c">맞힘 ${sp.got.length} · 패스 ${sp.pass} — 설명자 폰에서 누르지만 여기서도 가능</div><div class="ctrl">${B('sppass','패스','ln')}${B('spok','정답!','okb')}</div><div class="ctrl">${B('spstop','여기서 끝내기','ln')}</div>`;
   else h=`<div class="q">${tn[sp.turn]} ${sp.got.length}개${s.prac?' (연습)':''}</div><div class="note">A팀 ${sp.res[0]} : ${sp.res[1]} B팀</div><div class="ctrl">${B('spnext','다음 차례로','p')}</div>${endBtn}`}
@@ -619,6 +633,7 @@ async function onAct(b,e){const c=b.dataset.c;let v=b.dataset.v;
   if(c==='reset'){if(confirm('참가자·점수를 모두 지울까요?'))send('reset');return}
   if(v==='__pts')return send('pts',[0,1,2].map(i=>+$('#pt'+i).value||0));
   if(v==='__tpts')return send('tpts',+$('#tpts').value||0);
+  if(v==='__spdur'){const n=Math.round(+$('#spdur').value);if(!(n>=10&&n<=600))return toast('10~600초 사이로 적어 주세요');return send('spset',{dur:n})}
   if(c==='pen'||c==='penundo'){const row=b.closest('.row');const el=(row&&row.querySelector('.pen'))||document.getElementById('pen_'+v);const d=Math.abs(r1((el&&el.value)||PENV[v]));if(!d)return toast('점수를 0.1 단위로 적어 주세요');if(el)el.value='';delete PENV[v];toast((c==='pen'?'벌점 ':'되돌리기 ')+d+'포인트 보냈어요');return send('pen',{k:v,d:c==='pen'?d:-d})}
   if(v==='__award'){const a={};document.querySelectorAll('[data-aw]').forEach(i=>{const k=i.dataset.aw;a[k]=+(AWV[k]??i.value)||0});for(const k in AWV)delete AWV[k];return send('award',a)}
   if(v==='__pts'||v==='__tpts'){for(const k in AWV)delete AWV[k]}
@@ -646,6 +661,7 @@ function render(){if(rq)return;rq=true;setTimeout(()=>{rq=false;if(PDOWN&&MODE!=
  window.renderFn&&window.renderFn()},16)}
 document.addEventListener('focusout',()=>setTimeout(render,350));window.addEventListener('load',()=>render());
 if(MODE==='player')myPress=LS.get('pg_press_'+ROOM+SLOT,{})||{};
+if(MODE!=='player')await loadPhotos();
 if(MODE==='display')await runDisplay();else if(MODE==='host')runHost();else runPlayer();
 render();
 })();
