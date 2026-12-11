@@ -49,6 +49,15 @@ html.disp .stage{min-height:82vh}
 .mframe svg,.mframe img{width:100%;height:100%;display:block;object-fit:cover}
 html:not(.disp) .mframe{width:min(100%,36vh)}
 .rows{display:flex;flex-direction:column;gap:8px}
+.rvh{text-align:center;font-weight:800;margin:2px 0 10px;font-size:clamp(.9rem,1.6vw,1.25rem)}.rvh b.g{color:var(--ok)}.rvh b.r{color:var(--bad)}
+.rv{display:grid;grid-template-columns:repeat(var(--rvc,5),1fr);gap:8px;width:min(100%,var(--rvm,100%));margin:0 auto}
+.rvt{position:relative;background:#fff;border:4px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink);font-size:var(--rvf,1rem);line-height:1.2}
+.rvt .im{aspect-ratio:1;background:#e9edf7}.rvt .im svg,.rvt .im img{width:100%;height:100%;display:block;object-fit:cover}
+.rvt .no{position:absolute;left:6px;top:6px;background:#0f1430cc;color:#fff;border-radius:8px;padding:1px 7px;font-weight:900}
+.rvt .tg{position:absolute;right:6px;top:6px;border-radius:8px;padding:1px 7px;font-weight:900;color:#fff}
+.rvt .cap{padding:4px 6px;font-weight:700;min-height:2.5em;word-break:keep-all}
+.rvt.rep{border-color:var(--ok)}.rvt.rep .cap{background:#e3f8ef}
+.rvt.bad{border-color:var(--bad)}.rvt.bad .cap{background:#ffe4ea}
 .row{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;background:var(--line)}
 .row b{font-family:"Black Han Sans";font-weight:400;font-size:1.5rem;width:1.8em}
 .row .nm{flex:1;font-weight:900;font-size:1.1rem}
@@ -206,7 +215,7 @@ const RULES=d=>({cho:['화면에 나온 초성을 보고 정답을 맞혀요 (�
  quiz:['상식 문제를 부저로 맞혀요 (전부 주관식)','틀리면 그 문제는 기회 끝, 다른 사람에게 넘어가요','멋진 혁준이가 힌트를 하나씩 공개해요','맞힌 개수 1~3위가 3·2·1포인트'],
  dict:['문장을 두 번 읽어 줘요','제한시간 안에 폰에 들은 그대로 입력하고 제출','띄어쓰기까지 채점해요 (마침표·기호는 안 봐요)','문장마다 정확도만큼 개수: 98%면 0.98개','합계 1~3위가 3·2·1포인트'],
  face:['사진 일부를 아주 크게 확대해서 보여 줘요','멋진 혁준이가 점점 넓게 보여 줘요','누군지 알면 부저! 틀리면 그 문제 기회 끝','맞힌 개수 1~3위가 3·2·1포인트'],
- mont:['주의! 아주아주 어려운 게임이에요','얼굴이 한 장씩 지나가요. 앞에서 나왔던 얼굴이 다시 나오면 폰의 "다시 나왔다!"','다시 나온 얼굴마다 가장 먼저 누른 사람이 +1개 (게임은 끝까지 계속돼요)','처음 나온 얼굴에 누르면 -1개, 한 장에 한 번만 누를 수 있어요','어려운 만큼 1~3위가 5·4·3포인트!'],
+ mont:['주의! 아주아주 어려운 게임이에요','얼굴이 한 장씩 지나가요. 앞에서 나왔던 얼굴이 다시 나오면 폰의 "다시 나왔다!"','다시 나온 얼굴마다 가장 먼저 누른 사람이 +1개 (게임은 끝까지 계속돼요)','처음 나온 얼굴에 누르면 -1개, 한 장에 한 번만 누를 수 있어요','연습이 끝나면 정답 풀이로 어디서 눌렀어야 했는지 보여 드려요','어려운 만큼 1~3위가 5·4·3포인트!'],
  speed:['두 팀으로 나눠 번갈아 도전해요','설명하는 사람 폰과 상대 팀 폰에 제시어가 떠요 (상대 팀은 쉿!)','말이나 몸짓으로 설명! 맞히면 "정답!", 어려우면 "패스"','시간 안에 더 많이 맞힌 팀 전원이 포인트를 받아요'],
  drop:[`금액이 ${won(d.max)}부터 ${won(d.step)}씩 내려가요`,`원하는 순간 폰의 "지금 누르기"! (${d.rounds}판 통틀어 딱 1번)`,'한 판에서 가장 늦게 누른 사람만 그 금액을 가져가요','먼저 누른 사람은 기회만 날려요','누른 뒤에도 끝까지 안 누른 척 해 주세요!','누가 얼마를 가져갔는지는 마지막에 공개!']});
 const lev=(a,b)=>{a=[...a];b=[...b];const m=a.length,n=b.length;let pr=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu}return pr[n]};
@@ -267,13 +276,26 @@ function buildSeq(src,diff,L,alt){const R=Math.round(L*.25),seq=[],shown=new Set
  const pos=new Set(shuffle([...Array(L).keys()].slice(3)).slice(0,R));const grp={};montPhotos().forEach(x=>(grp[x.p]=grp[x.p]||[]).push(x.u));const people=shuffle(Object.keys(grp));let pi=0;
  for(let p=0;p<L;p++){
   if(pos.has(p)){const cand=seq.map((x,j)=>j).filter(j=>j<=p-2&&!seq[j].rep&&!srcUsed.has(seq[j].k));
-   if(cand.length){const j=cand[rnd(cand.length)];srcUsed.add(seq[j].k);const o=seq[j];let u=o.u;if(o.u&&alt){const oth=(grp[o.p]||[]).filter(x=>x!==o.u);if(oth.length)u=oth[rnd(oth.length)]}seq.push({...o,u,rep:1});continue}}
+   if(cand.length){const j=cand[rnd(cand.length)];srcUsed.add(seq[j].k);const o=seq[j];let u=o.u;if(o.u&&alt){const oth=(grp[o.p]||[]).filter(x=>x!==o.u);if(oth.length)u=oth[rnd(oth.length)]}seq.push({...o,u,rep:1,of:j,alt:u!==o.u?1:0});continue}}
   let it=null;
   if(src==='photo'){if(pi>=people.length)break;const pp=people[pi++],arr=grp[pp];it={k:pp,p:pp,u:arr[rnd(arr.length)]}}
-  else{const lk=[0,.3,.6][diff];for(let t=0;t<50&&!it;t++){const base=seq.length&&Math.random()<lk?seq[rnd(seq.length)].f:null;const f=base?look(base):rndFace(),k=fkey(f);if(!shown.has(k))it={k,f}}}
+  else{const lk=[0,.3,.6][diff];for(let t=0;t<50&&!it;t++){const bj=seq.length&&Math.random()<lk?rnd(seq.length):-1,base=bj>=0?seq[bj].f:null;const f=base?look(base):rndFace(),k=fkey(f);if(!shown.has(k))it=base?{k,f,like:seq[bj].rep?seq[bj].of:bj}:{k,f}}}
   if(!it)break;shown.add(it.k);seq.push(it)}
  return seq}
 const slide=it=>it?(it.f?faceSVG(it.f):`<img src="${esc(it.u)}" alt="">`):'';
+function montReview(m,prac){const n=Math.min(m.seq.length,m.n||m.seq.length),seq=m.seq.slice(0,n),log=m.log||[],tag={};let L=0;
+ seq.forEach(x=>{if(x.rep&&x.of!=null&&tag[x.of]==null)tag[x.of]='ABCDEFGHIJKLMNOPQRSTUVWXYZ'[L++%26]});
+ const c=n<=10?5:n<=12?6:n<=21?7:10,sm=c>=7;
+ const nm=ks=>ks.map(k=>esc(pname(k))).join(', ');
+ const tiles=seq.map((x,i)=>{const r=(log[i]||{}).r||{},ks=Object.keys(r).filter(k=>P[k]),hit=ks.filter(k=>r[k]==='hit'),late=ks.filter(k=>r[k]==='late'),bad=ks.filter(k=>r[k]==='wrong');let cls='',tg='',cap;
+  if(x.rep){const t=tag[x.of];cls='rep';tg=`<span class="tg" style="background:var(--ok)">${t} 다시!</span>`;
+   cap=`<b>${x.of+1}번${sm?' 다시':`과 같은 ${x.alt?'사람':'얼굴'}`}</b><br>${hit.length?`${nm(hit)} +1`:'아무도 못 잡음'}${late.length&&n<=12?` · 늦음 ${nm(late)}`:''}`}
+  else{if(tag[i]!=null)tg=`<span class="tg" style="background:var(--bg)">${tag[i]}</span>`;
+   cap=x.like!=null?`처음 나옴<br>${x.like+1}번${sm?' 닮음':'과 닮은 다른 얼굴'}`:'처음 나옴';
+   if(bad.length){cls='bad';cap+=`<br>${nm(bad)} −1`}}
+  return `<div class="rvt ${cls}"><div class="im">${slide(x)}</div><span class="no">${i+1}</span>${tg}<div class="cap">${cap}</div></div>`}).join('');
+ const r=Math.ceil(n/c),f=['clamp(.75rem,1.2vw,1.05rem)','clamp(.65rem,1vw,.95rem)','clamp(.55rem,.8vw,.8rem)'][c<=6?0:c<=7?1:2];
+ return `<div class="q c">몽타주 ${prac?'연습 ':''}정답 풀이</div><div class="rvh">같은 글자끼리 같은 얼굴이에요. <b class="g">초록 칸</b> = 앞에서 나왔던 얼굴 → 이때 누르면 +1개 · <b class="r">빨간 칸</b> = 처음 나온 얼굴인데 눌러서 −1개</div><div class="rv" style="--rvc:${c};--rvf:${f};--rvm:calc(${c} * (64vh / ${r} - 3.4em))">${tiles}</div>`}
 
 // ---------- 서버 연결 ----------
 let net;
@@ -386,7 +408,7 @@ window.drumroll=drumroll;window.fanfare=fanfare;
  const len=g=>g==='face'?D.face.length:(D[g]||[]).length;
  function finalizeMont(){const m=S.mont,it=m.seq[m.i];if(!it)return;const e=(MB[m.run]||{})[m.i]||{};const ks=Object.keys(e).filter(k=>P[k]).sort((a,b)=>e[a]-e[b]);const res={};
   ks.forEach((k,j)=>{if(it.rep){if(j===0){S.cnt[k]=(S.cnt[k]||0)+1;res[k]='hit'}else res[k]='late'}else{S.cnt[k]=(S.cnt[k]||0)-1;res[k]='wrong'}});
-  m.last={i:m.i,rep:!!it.rep,res}}
+  m.last={i:m.i,rep:!!it.rep,res};m.log=m.log||[];m.log[m.i]={r:res}}
  function endDropRound(){const d=S.drop;
   if(S.prac){const e=PR.p||{};const ps=Object.keys(e).filter(k=>P[k]&&e[k].t>=(d.startAt||0)-1000).map(k=>({who:k,amt:e[k].amt,t:e[k].t})).sort((a,b)=>a.t-b.t);const w=ps[ps.length-1];d.plast={ps,who:w?w.who:null,amt:w?w.amt:0};d.ph='pracDone';sfx('timeup',()=>tone(220,.5,.3));return}
   const prev=new Set(Object.keys(d.used));const e=PR[d.r]||{};
@@ -420,8 +442,8 @@ window.drumroll=drumroll;window.fanfare=fanfare;
   case 'dstart':{S.dict={ph:'write',res:null,dk:'d'+S.i+'_'+Date.now()};setT(+v||40);break}
   case 'dgrade':gradeDict();break;
   case 'mset':Object.assign(S.mont,v||{});break;
-  case 'mstart':{const m=S.mont,seq=buildSeq(m.src,m.diff,S.prac?10:m.len,m.alt);if(seq.length<6)return toastAll('몽타주 사진이 부족해요');seq.forEach(x=>{if(x.u){const im=new Image();im.src=x.u}});Object.assign(m,{seq,i:0,run:(m.run||0)+1,ph:'run',next:now()+3000,last:null,started:false});S.cnt={};say('3, 2, 1');break}
-  case 'mstop':S.mont.ph='done';break;
+  case 'mstart':{const m=S.mont,seq=buildSeq(m.src,m.diff,S.prac?10:m.len,m.alt);if(seq.length<6)return toastAll('몽타주 사진이 부족해요');seq.forEach(x=>{if(x.u){const im=new Image();im.src=x.u}});Object.assign(m,{seq,i:0,run:(m.run||0)+1,ph:'run',next:now()+3000,last:null,started:false,log:[],n:0,rv:false});S.cnt={};say('3, 2, 1');break}
+  case 'mstop':S.mont.n=S.mont.i;S.mont.ph='done';S.mont.rv=!!S.prac;break;
   case 'spteam':{S.sp.team=Object.assign({},S.sp.team,v||{});break}
   case 'sprandom':{const a=shuffle(ids().slice());const t={};a.forEach((k,i)=>t[k]=i%2);S.sp.team=t;break}
   case 'spset':Object.assign(S.sp,v||{});break;
@@ -456,7 +478,7 @@ window.drumroll=drumroll;window.fanfare=fanfare;
   if(S.timer&&!S.timer.fired&&t>=S.timer.end){S.timer.fired=true;ch=true;sfx('timeup',()=>tone(523,.5,.3));
    if(S.g==='dict'&&S.dict.ph==='write')gradeDict();if(S.g==='speed'&&S.sp.ph==='run')spDone()}
   if(S.flash&&t>S.flash.until){S.flash=null;ch=true}
-  const m=S.mont;if(S.g==='mont'&&m.ph==='run'&&t>=m.next){if(!m.started){m.started=true;m.next=t+m.speed*1000}else{finalizeMont();if(m.i>=m.seq.length-1){m.ph='done';tone(330,.5,.3)}else{m.i++;m.next=t+m.speed*1000;sfx('tick')}}ch=true}
+  const m=S.mont;if(S.g==='mont'&&m.ph==='run'&&t>=m.next){if(!m.started){m.started=true;m.next=t+m.speed*1000}else{finalizeMont();if(m.i>=m.seq.length-1){m.n=m.seq.length;m.ph='done';m.rv=!!S.prac;tone(330,.5,.3)}else{m.i++;m.next=t+m.speed*1000;sfx('tick')}}ch=true}
   const d=S.drop;if(S.g==='drop'&&d.ph==='count'&&t>=d.next){if(d.cur-d.step<d.step){endDropRound()}else{d.cur-=d.step;d.next=t+d.intv*1000;sfx('tick',()=>tone(300+d.cur/d.max*500,.08,.15))}ch=true}
   if(ch)save()},100);
  window.renderFn=renderDisplay;save()}
@@ -480,6 +502,7 @@ function renderDisplay(){const s=S;let h='';const g=s.g;
   if(m.ph==='setup')h=`<div class="big mid">몽타주${s.prac?' · 연습':''}</div><div class="q c">앞에서 나왔던 얼굴이 다시 나오면 폰 부저!<br><span style="font-size:.7em">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개 · 처음 나온 얼굴에 누르면 -1개</span></div>`;
   else if(m.ph==='run'){const it=m.seq[m.i],l=m.last;const lr=l?Object.keys(l.res):[];
    h=`<div class="meta"><span>${m.started?m.i+1:0} / ${m.seq.length}</span><span>${l?(l.rep?(lr.find(k=>l.res[k]==='hit')?esc(pname(lr.find(k=>l.res[k]==='hit')))+' 정답!':'아무도 못 잡음'):(lr.length?`오답 ${lr.length}명 -1`:'')):''}</span></div>${m.started?`<div class="mframe">${slide(it)}</div><div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="rb"/><circle cx="22" cy="22" r="19" class="rf" data-ring/></svg><span data-ringt></span></div>`:'<div class="big mid">곧 시작!</div>'}<div hidden>${m.seq.slice(m.i+1,m.i+4).filter(x=>x.u).map(x=>`<img src="${esc(x.u)}" alt="">`).join('')}</div>`}
+  else if(m.rv)h=montReview(m,s.prac);
   else h=`<div class="q c">몽타주 결과</div><div class="rows">${rankRows(s.cnt,gc)}</div>`}
  if(g==='speed'){const sp=s.sp,tn=['A팀','B팀'];
   if(sp.ph==='setup')h=`<div class="cols">${[0,1].map(t=>`<div class="rows"><div class="q">${tn[t]} <span style="color:var(--acc)">${sp.res[t]}개</span></div><div class="names">${ids().filter(k=>sp.team[k]===t).map(k=>`<span class="tag t${t}">${esc(pname(k))}</span>`).join('')}</div></div>`).join('')}</div><div class="q c mid">다음 차례: ${tn[sp.turn]}${sp.exp?` · 설명자 ${esc(pname(sp.exp))}`:''}</div>`;
@@ -540,7 +563,7 @@ function renderHost(){if(S){const ak=S.g==='board'?S.bf+(S.awarded?'1':'0'):'';i
    <div class="lab">장수</div>${ch('len',[20,30,40],['20장','30장','40장'])}<div class="lab">속도</div>${ch('speed',[2,3,4,5],['2초','3초','4초','5초'])}
    <div class="note">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개, 처음 나온 얼굴에 누르면 -1개. 끝까지 진행돼요. 순위 1~3위 5·4·3포인트.</div><div class="ctrl">${B('mstart',s.prac?'연습 시작 (10장, 3초 뒤)':'시작 (3초 뒤)','p','',m.src==='photo'&&np<10)}</div>${cntLine()}${endBtn}`}
   else if(m.ph==='run'){const it=m.seq[m.i];h=`<div class="meta"><span>${m.i+1}/${m.seq.length}</span><span>${it&&it.rep?'지금: 다시 나온 얼굴':'지금: 처음 나온 얼굴'}</span></div><div class="mframe">${slide(it)}</div>${cntLine()}<div class="ctrl">${B('mstop','중단','ln')}</div>`}
-  else h=`<div class="q">몽타주 ${s.prac?'연습 ':''}끝</div>${cntLine()}<div class="ctrl">${B('mset',s.prac?'연습 한 번 더':'다시 하기','ln',{ph:'setup'})}</div>${endBtn}`}
+  else h=`<div class="q">몽타주 ${s.prac?'연습 ':''}끝</div><div class="note">${m.rv?'큰 화면에 정답 풀이가 떠 있어요.':'큰 화면에 결과가 떠 있어요.'}</div>${cntLine()}<div class="ctrl">${B('mset',m.rv?(s.prac?'풀이 닫기':'순위 보기'):'정답 풀이 보기','ln',{rv:!m.rv})}${B('mset',s.prac?'연습 한 번 더':'다시 하기','ln',{ph:'setup'})}</div>${endBtn}`}
  if(g==='speed'){const sp=s.sp,tn=['A팀','B팀'];
   if(sp.ph==='setup'){const mem=ids().filter(k=>sp.team[k]===sp.turn);
    h=`<div class="q">팀 나누기</div><div class="rows">${ids().map(k=>`<div class="row"><span class="nm">${esc(pname(k))}</span><div class="chips">${[0,1].map(t=>`<button class="${sp.team[k]===t?'on':''}" data-c="spteam" data-v='${JSON.stringify({[k]:t})}'>${tn[t]}</button>`).join('')}</div></div>`).join('')}</div>
