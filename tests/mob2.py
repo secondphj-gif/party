@@ -47,7 +47,7 @@ async def main():
         s=await st(); print('cho cnt',s['cnt'],'locked',s.get('locked'))
         await ht('[data-c=end]'); await check(h,'host_board'); await ht('[data-c=award]'); await ht('[data-c=next]')
         # quiz mc
-        for _ in range(5): await ht('[data-c=q][data-v="1"]',120)
+        for _ in range(5): await ht('[data-c=q][data-v="1"]',250)
         await check(ps[2],'p_quiz')
         await ht('[data-c=end]'); await ht('[data-c=award]'); await ht('[data-c=next]')
         # dict with Enter submit
