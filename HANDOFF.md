@@ -179,6 +179,7 @@ python3 tests/pen.py           # 벌점 입력이 화면 갱신 중에도 유지
 python3 tests/mob2.py "iPhone 13"   # 모바일 기기 에뮬레이션 (Pixel 7도 가능)
 python3 tests/photos_mont.py   # 사진 모드 몽타주: 사람 묶기·다른 사진 재등장 (Pillow 필요)
 python3 tests/mont_review.py   # 몽타주 정답 풀이: 연습 자동 표시, 본게임 버튼 전환
+python3 tests/ten.py           # 10명+사회자, 1280×760·1920×1080 큰 화면 잘림 측정(SNAP 줄의 yOver·clipped 확인)
 ```
 
 - 환경변수: `CHROME=/경로/chrome` (설치된 크롬을 쓰고 싶을 때), `BASE=http://…/index.html`.
