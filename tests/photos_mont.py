@@ -7,7 +7,7 @@ def _fixture():
     names=['하혁','민수','지영','철수','영희','수진','동훈','태호','은지','서연','준호','미나']
     Image.new('RGB',(300,300),(90,90,160)).save(FX+'/img.png')
     mont=[f'images/mont/{n} ({k}).png' for n in names for k in (1,2)]
-    open(FX+'/photos.js','w').write('window.PHOTOS='+_j.dumps({'face':[],'mont':mont},ensure_ascii=False))
+    open(FX+'/photos.js','w',encoding='utf-8').write('window.PHOTOS='+_j.dumps({'face':[],'mont':mont},ensure_ascii=False))
 _fixture()
 BASE=os.environ.get('BASE','http://localhost:8768/index.html')
 CHR={'executable_path':os.environ['CHROME']} if os.environ.get('CHROME') else {}
