@@ -98,6 +98,23 @@ async def main():
             await h.click('[data-c=mset][data-v=\'{"rv":true}\']'); await h.wait_for_timeout(500)
             if t == 0: await d.screenshot(path='lp_review.png')
             await h.click('[data-c=mset][data-v=\'{"ph":"setup"}\']'); await h.wait_for_timeout(400)
+        # 3라운드: 개수 이어서, 라운드마다 다른 사진
+        NEXT = '[data-c=mstart][data-v=\'{"keep":true}\']'
+        await h.click('[data-c=mset][data-v=\'{"len":20}\']'); await h.wait_for_timeout(300)
+        await h.click('[data-c=mstart]'); await h.wait_for_timeout(600)
+        m = (await st())['mont']; assert m['rd'] == 1, m.get('rd')
+        await h.click('[data-c=mstop]'); await h.wait_for_timeout(400)
+        seen = set(x['u'] for x in m['seq'])
+        for r in (2, 3):
+            await h.click(NEXT); await h.wait_for_timeout(600)
+            m = (await st())['mont']; assert m['rd'] == r, m.get('rd')
+            cur = [x['u'] for x in m['seq']]
+            overlap = [u for u in cur if u in seen]
+            print(f'round {r}: len {len(cur)} 이전 라운드와 겹친 사진 {len(overlap)}', 'pose' if any('포즈' in u for u in cur) else '')
+            seen |= set(cur)
+            await h.click('[data-c=mstop]'); await h.wait_for_timeout(400)
+        assert await h.locator(NEXT).count() == 0, '3라운드 뒤에는 다음 라운드 버튼 없음'
+        await h.screenshot(path='lp_host_r3.png')
         print('errors', errs)
         assert not errs and not bad
         print('OK')

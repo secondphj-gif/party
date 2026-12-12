@@ -291,17 +291,17 @@ async function loadPhotos(){const IMGX=/\.(jpe?g|png|webp|gif)$/i;
   const hf=new Set(face.map(f=>f.src));fa.forEach(u=>{if(!hf.has(u))face.push({src:u,name:personOf(u)})});
   const hm=new Set(mont.map(x=>x.u));mo.forEach(u=>{if(!hm.has(u))mont.push({u,p:personOf(u)})})}
  face.sort((a,b)=>hashS(a.src)-hashS(b.src)||(a.src<b.src?-1:1));D.face=face;PH.mont=mont}
-function buildPhotoSeq(L,alt){const ph=montPhotos(),grp={},like={},pose=[];
+function buildPhotoSeq(L,alt,prev){const ph=montPhotos(),grp={},like={},pose=[];
  ph.forEach(x=>{if(x.kind==='like')(like[x.of]=like[x.of]||[]).push(x);else if(x.kind==='pose')pose.push(x);else(grp[x.p]=grp[x.p]||[]).push(x)});
  pose.forEach(x=>{grp[x.p]=grp[x.p]||[]});
  const people=shuffle(Object.keys(grp).filter(p=>grp[p].length||pose.some(x=>x.p===p)));let pi=0;
  const seq=[],first={},cnt={},last={},used=new Set(),likeUsed=new Set();
- const pick=p=>{const a=grp[p].filter(x=>!used.has(x.u));const c=a.length?a[rnd(a.length)]:grp[p][rnd(grp[p].length)];used.add(c.u);return c};
+ const pick=p=>{const a=grp[p].filter(x=>!used.has(x.u)),b=a.filter(x=>!prev.has(x.u)),z=b.length?b:a;const c=z.length?z[rnd(z.length)]:grp[p][rnd(grp[p].length)];used.add(c.u);return c};const pickL=arr=>{const b=arr.filter(x=>!prev.has(x.u));const z=b.length?b:arr;return z[rnd(z.length)]};
  const put=(p,x,noLike)=>{const i=seq.length;if(first[p]==null){first[p]=i;cnt[p]=1;seq.push({k:p,p,u:x.u})}else{const f=seq[first[p]];cnt[p]++;seq.push({k:p,p,u:x.u,rep:1,of:first[p],alt:x.u!==f.u?1:0})}last[p]=i;used.add(x.u);
-  if(L>=12&&!noLike&&!seq[i].rep&&like[p]&&!likeUsed.has(p)&&seq.length<L){likeUsed.add(p);const d=like[p][rnd(like[p].length)];seq.push({k:'like:'+d.u,p:d.p,u:d.u,like:i})}};
- const posePos=pose.length>=2&&L>=12?3+rnd(Math.max(1,L-8)):-1;let poseDone=posePos<0;
+  if(L>=12&&!noLike&&!seq[i].rep&&like[p]&&!likeUsed.has(p)&&seq.length<L){likeUsed.add(p);const d=pickL(like[p]);seq.push({k:'like:'+d.u,p:d.p,u:d.u,like:i})}};
+ const posePos=pose.length>=2&&L>=12&&!pose.some(x=>prev.has(x.u))?3+rnd(Math.max(1,L-8)):-1;let poseDone=posePos<0;
  while(seq.length<L){const left=L-seq.length;
-  if(!poseDone&&seq.length>=posePos&&left>=2){poseDone=true;const i0=seq.length,pz=shuffle(pose.slice()).slice(0,2);pz.forEach((x,j)=>put(x.p,x,j===0));const q=pz[0].p;if(L>=12&&!seq[i0].rep&&like[q]&&!likeUsed.has(q)&&seq.length<L){likeUsed.add(q);const d=like[q][rnd(like[q].length)];seq.push({k:'like:'+d.u,p:d.p,u:d.u,like:i0})}continue}
+  if(!poseDone&&seq.length>=posePos&&left>=2){poseDone=true;const i0=seq.length,pz=shuffle(pose.slice()).slice(0,2);pz.forEach((x,j)=>put(x.p,x,j===0));const q=pz[0].p;if(L>=12&&!seq[i0].rep&&like[q]&&!likeUsed.has(q)&&seq.length<L){likeUsed.add(q);const d=pickL(like[q]);seq.push({k:'like:'+d.u,p:d.p,u:d.u,like:i0})}continue}
   while(pi<people.length&&first[people[pi]]!=null)pi++;
   const newLeft=people.length-pi;
   const pp2=poseDone?[]:pose.slice(0,2).map(x=>x.p);const cands=Object.keys(first).filter(p=>cnt[p]<(pp2.includes(p)?2:3)&&seq.length-last[p]>=2&&(alt?grp[p].some(x=>!used.has(x.u)):true));
@@ -310,7 +310,7 @@ function buildPhotoSeq(L,alt){const ph=montPhotos(),grp={},like={},pose=[];
   else if(newLeft>0){const p=people[pi++];if(grp[p].length)put(p,pick(p))}
   else break}
  return seq.slice(0,L)}
-function buildSeq(src,diff,L,alt){if(src==='photo'&&LOCALL.length)return buildPhotoSeq(L,alt);const R=Math.round(L*.25),seq=[],shown=new Set(),srcUsed=new Set();
+function buildSeq(src,diff,L,alt,prev){if(src==='photo'&&LOCALL.length)return buildPhotoSeq(L,alt,prev||new Set());const R=Math.round(L*.25),seq=[],shown=new Set(),srcUsed=new Set();
  const pos=new Set(shuffle([...Array(L).keys()].slice(3)).slice(0,R));const grp={};montPhotos().forEach(x=>(grp[x.p]=grp[x.p]||[]).push(x.u));const people=shuffle(Object.keys(grp));let pi=0;
  for(let p=0;p<L;p++){
   if(pos.has(p)){const cand=seq.map((x,j)=>j).filter(j=>j<=p-2&&!seq[j].rep&&!srcUsed.has(seq[j].k));
@@ -333,7 +333,7 @@ function montReview(m,prac){const n=Math.min(m.seq.length,m.n||m.seq.length),seq
    if(bad.length){cls='bad';cap+=`<br>${nm(bad)} −1`}}
   return `<div class="rvt ${cls}"><div class="im">${slide(x)}</div><span class="no">${i+1}</span>${tg}<div class="cap">${cap}</div></div>`}).join('');
  const r=Math.ceil(n/c),f=['clamp(.75rem,1.2vw,1.05rem)','clamp(.65rem,1vw,.95rem)','clamp(.55rem,.8vw,.8rem)'][c<=6?0:c<=7?1:2];
- return `<div class="q c">몽타주 ${prac?'연습 ':''}정답 풀이</div><div class="rvh">같은 글자끼리 같은 얼굴이에요. <b class="g">초록 칸</b> = 앞에서 나왔던 얼굴 → 이때 누르면 +1개 · <b class="r">빨간 칸</b> = 처음 나온 얼굴인데 눌러서 −1개</div><div class="rv" style="--rvc:${c};--rvf:${f};--rvm:calc(${c} * (64vh / ${r} - 3.4em))">${tiles}</div>`}
+ return `<div class="q c">몽타주 ${prac?'연습 ':m.rd>=1?m.rd+'라운드 ':''}정답 풀이</div><div class="rvh">같은 글자끼리 같은 얼굴이에요. <b class="g">초록 칸</b> = 앞에서 나왔던 얼굴 → 이때 누르면 +1개 · <b class="r">빨간 칸</b> = 처음 나온 얼굴인데 눌러서 −1개</div><div class="rv" style="--rvc:${c};--rvf:${f};--rvm:calc(${c} * (64vh / ${r} - 3.4em))">${tiles}</div>`}
 
 // ---------- 서버 연결 ----------
 let net;
@@ -398,7 +398,7 @@ function proposal(){const g=S.bf,pts=g==='mont'?(S.ptsM||[5,4,3]):(S.pts||[3,2,1
 
 // Firebase는 빈 객체·배열을 저장하지 않아서, 받은 상태에 기본값을 다시 채워요
 const fresh=()=>({g:'lobby',i:0,bk:1,open:false,buzz:null,locked:{},rev:false,hc:false,hd:false,he:false,prac:false,rules:false,flash:null,vol:0.8,voice:'',cnt:{},timer:null,st:0,score:{},pts:[3,2,1],tpts:2,bf:null,award:null,awarded:false,
-  dict:{ph:'idle',res:null},mont:{ph:'setup',src:'gen',diff:1,alt:false,len:30,speed:3,run:0,seq:[],i:0,next:0,last:null},
+  dict:{ph:'idle',res:null},mont:{ph:'setup',src:'gen',diff:1,alt:true,len:20,speed:3,run:0,seq:[],i:0,next:0,last:null},
   sp:{team:{},turn:0,exp:null,cat:0,dur:90,ph:'setup',ws:[],k:0,got:[],pass:0,res:[0,0],used:[]},
   drop:{ph:'setup',rounds:3,r:1,max:20000,step:1000,intv:2,cur:0,next:0,used:{},log:[],rv:0}});
 const deep=(d,v)=>{if(Array.isArray(d))return Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):JSON.parse(JSON.stringify(d)));
@@ -450,7 +450,7 @@ window.drumroll=drumroll;window.fanfare=fanfare;
   try{await idbReplace(list)}catch(e){ptxt.textContent='저장 실패: '+e;return}
   S.lp=setLocal(list);if(S.mont.ph==='setup')S.mont.src='photo';save();ptxt.textContent=covTxt()};
  document.body.appendChild(cover);
- S.lp=setLocal(await idbAll());ptxt.textContent=covTxt();save();
+ S.lp=setLocal(await idbAll());if(LOCALL.length&&S.mont.ph==='setup'&&!S.mont.rd)S.mont.src='photo';ptxt.textContent=covTxt();save();
 
  const newQ=()=>{S.bk++;S.open=true;S.buzz=null;S.locked={};S.rev=false;S.st=0;S.timer=null;S.hc=false;S.hd=false;S.he=false};
  const setT=sec=>{S.timer={end:now()+sec*1000,dur:sec*1000,fired:false}};
@@ -491,7 +491,7 @@ window.drumroll=drumroll;window.fanfare=fanfare;
   case 'dstart':{S.dict={ph:'write',res:null,dk:'d'+S.i+'_'+Date.now()};setT(+v||40);break}
   case 'dgrade':gradeDict();break;
   case 'mset':Object.assign(S.mont,v||{});break;
-  case 'mstart':{const m=S.mont,seq=buildSeq(m.src,m.diff,S.prac?10:m.len,m.alt);if(seq.length<6)return toastAll('몽타주 사진이 부족해요');seq.forEach(x=>{if(x.u){const im=new Image();im.src=purl(x.u)}});Object.assign(m,{seq,i:0,run:(m.run||0)+1,ph:'run',next:now()+3000,last:null,started:false,log:[],n:0,rv:false});S.cnt={};say('3, 2, 1');break}
+  case 'mstart':{const m=S.mont,keep=!!(v&&v.keep)&&!S.prac&&m.rd>=1;if(!keep)m.pu=[];const seq=buildSeq(m.src,m.diff,S.prac?10:m.len,m.alt,new Set(m.pu||[]));if(seq.length<6)return toastAll('몽타주 사진이 부족해요');seq.forEach(x=>{if(x.u){const im=new Image();im.src=purl(x.u)}});Object.assign(m,{seq,i:0,run:(m.run||0)+1,ph:'run',next:now()+3000,last:null,started:false,log:[],n:0,rv:false,rd:S.prac?0:(keep?m.rd+1:1),pu:[...(m.pu||[]),...seq.filter(x=>x.u).map(x=>x.u)]});if(!keep)S.cnt={};say(m.rd>1?`${m.rd}라운드, 3, 2, 1`:'3, 2, 1');break}
   case 'mstop':S.mont.n=S.mont.i;S.mont.ph='done';S.mont.rv=!!S.prac;break;
   case 'spteam':{S.sp.team=Object.assign({},S.sp.team,v||{});break}
   case 'sprandom':{const a=shuffle(ids().slice());const t={};a.forEach((k,i)=>t[k]=i%2);S.sp.team=t;break}
@@ -550,9 +550,9 @@ function renderDisplay(){const s=S;let h='';const g=s.g;
  if(g==='mont'){const m=s.mont;
   if(m.ph==='setup')h=`<div class="big mid">몽타주${s.prac?' · 연습':''}</div><div class="q c">앞에서 나왔던 얼굴이 다시 나오면 폰 부저!<br><span style="font-size:.7em">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개 · 처음 나온 얼굴에 누르면 -1개</span></div>`;
   else if(m.ph==='run'){const it=m.seq[m.i],l=m.last;const lr=l?Object.keys(l.res):[];
-   h=`<div class="meta"><span>${m.started?m.i+1:0} / ${m.seq.length}</span><span>${l?(l.rep?(lr.find(k=>l.res[k]==='hit')?esc(pname(lr.find(k=>l.res[k]==='hit')))+' 정답!':'아무도 못 잡음'):(lr.length?`오답 ${lr.length}명 -1`:'')):''}</span></div>${m.started?`<div class="mframe">${slide(it)}</div><div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="rb"/><circle cx="22" cy="22" r="19" class="rf" data-ring/></svg><span data-ringt></span></div>`:'<div class="big mid">곧 시작!</div>'}<div hidden>${m.seq.slice(m.i+1,m.i+4).filter(x=>x.u).map(x=>`<img src="${esc(purl(x.u))}" alt="">`).join('')}</div>`}
+   h=`<div class="meta"><span>${m.rd>=1?m.rd+'라운드 · ':''}${m.started?m.i+1:0} / ${m.seq.length}</span><span>${l?(l.rep?(lr.find(k=>l.res[k]==='hit')?esc(pname(lr.find(k=>l.res[k]==='hit')))+' 정답!':'아무도 못 잡음'):(lr.length?`오답 ${lr.length}명 -1`:'')):''}</span></div>${m.started?`<div class="mframe">${slide(it)}</div><div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="rb"/><circle cx="22" cy="22" r="19" class="rf" data-ring/></svg><span data-ringt></span></div>`:'<div class="big mid">곧 시작!</div>'}<div hidden>${m.seq.slice(m.i+1,m.i+4).filter(x=>x.u).map(x=>`<img src="${esc(purl(x.u))}" alt="">`).join('')}</div>`}
   else if(m.rv)h=montReview(m,s.prac);
-  else h=`<div class="q c">몽타주 결과</div><div class="rows">${rankRows(s.cnt,gc)}</div>`}
+  else h=`<div class="q c">몽타주 ${m.rd>=1?m.rd+'라운드까지 ':''}결과</div><div class="rows">${rankRows(s.cnt,gc)}</div>`}
  if(g==='speed'){const sp=s.sp,tn=['A팀','B팀'];
   if(sp.ph==='setup')h=`<div class="cols">${[0,1].map(t=>`<div class="rows"><div class="q">${tn[t]} <span style="color:var(--acc)">${sp.res[t]}개</span></div><div class="names">${ids().filter(k=>sp.team[k]===t).map(k=>`<span class="tag t${t}">${esc(pname(k))}</span>`).join('')}</div></div>`).join('')}</div><div class="q c mid">다음 차례: ${tn[sp.turn]}${sp.exp?` · 설명자 ${esc(pname(sp.exp))}`:''}</div>`;
   else if(sp.ph==='run')h=`<div class="meta"><span>${tn[sp.turn]} · 설명자 ${esc(pname(sp.exp))}</span>${TM()}</div>${TB()}<div class="big mid" style="font-size:clamp(5rem,20vw,13rem);color:var(--acc)">${sp.got.length}</div><div class="q c">개 맞힘</div>`;
@@ -610,9 +610,9 @@ function renderHost(){if(S){const ak=S.g==='board'?S.bf+(S.awarded?'1':'0'):'';i
   if(m.ph==='setup'){const ch=(k,arr,lab)=>`<div class="chips">${arr.map((x,i)=>`<button class="${m[k]===x?'on':''}" data-c="mset" data-v='${JSON.stringify({[k]:x})}'>${esc(lab[i])}</button>`).join('')}</div>`;
    h=`<div class="q">몽타주 설정</div><div class="lab">얼굴</div>${ch('src',['gen','photo'],['자동 생성 얼굴',`사진 (${np}장 · ${npp}명)`])}${m.src==='gen'?`<div class="lab">난이도</div>${ch('diff',[0,1,2],['쉬움','보통','어려움'])}`:`<div class="lab">다시 나올 때</div>${ch('alt',[false,true],['같은 사진','같은 사람의 다른 사진'])}<div class="note">${lp.n?`한 사람이 최대 3번까지 나와요.${(lp.like||[]).length?` ${lp.like.join('·')} 사진이 처음 나오면 바로 다음에 닮은꼴이 한 번 나와요.`:''}${(lp.pose||[]).length>=2?` ${lp.pose.join('·')} 포즈 사진은 연달아 나와요.`:''}`:'사진은 큰 화면 표지의 "사진 폴더 불러오기"로 넣어요.'}</div>`}
    <div class="lab">장수</div>${ch('len',[20,30,40],['20장','30장','40장'])}<div class="lab">속도</div>${ch('speed',[2,3,4,5],['2초','3초','4초','5초'])}
-   <div class="note">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개, 처음 나온 얼굴에 누르면 -1개. 끝까지 진행돼요. 순위 1~3위 5·4·3포인트.</div><div class="ctrl">${B('mstart',s.prac?'연습 시작 (10장, 3초 뒤)':'시작 (3초 뒤)','p','',m.src==='photo'&&np<10)}</div>${cntLine()}${endBtn}`}
+   <div class="note">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개, 처음 나온 얼굴에 누르면 -1개. 끝까지 진행돼요. 순위 1~3위 5·4·3포인트.</div><div class="ctrl">${B('mstart',s.prac?'연습 시작 (10장, 3초 뒤)':'1라운드 시작 (3초 뒤)','p','',m.src==='photo'&&np<10)}</div>${cntLine()}${endBtn}`}
   else if(m.ph==='run'){const it=m.seq[m.i];h=`<div class="meta"><span>${m.i+1}/${m.seq.length}</span><span>${it&&it.rep?'지금: 다시 나온 얼굴':'지금: 처음 나온 얼굴'}</span></div><div class="mframe">${slide(it)}</div>${cntLine()}<div class="ctrl">${B('mstop','중단','ln')}</div>`}
-  else h=`<div class="q">몽타주 ${s.prac?'연습 ':''}끝</div><div class="note">${m.rv?'큰 화면에 정답 풀이가 떠 있어요.':'큰 화면에 결과가 떠 있어요.'}</div>${cntLine()}<div class="ctrl">${B('mset',m.rv?(s.prac?'풀이 닫기':'순위 보기'):'정답 풀이 보기','ln',{rv:!m.rv})}${B('mset',s.prac?'연습 한 번 더':'다시 하기','ln',{ph:'setup'})}</div>${endBtn}`}
+  else h=`<div class="q">몽타주 ${s.prac?'연습 ':m.rd>=1?m.rd+'라운드 ':''}끝</div><div class="note">${m.rv?'큰 화면에 정답 풀이가 떠 있어요.':'큰 화면에 결과가 떠 있어요.'}</div>${cntLine()}<div class="ctrl">${B('mset',m.rv?(s.prac?'풀이 닫기':'순위 보기'):'정답 풀이 보기','ln',{rv:!m.rv})}${s.prac?B('mset','연습 한 번 더','ln',{ph:'setup'}):`${m.rd<3?B('mstart',`다음 라운드 (${m.rd+1}/3, 개수 이어서)`,'p',{keep:true}):''}${B('mset','처음부터 다시 (개수 0부터)','ln',{ph:'setup'})}`}</div>${s.prac?'':'<div class="note">20장씩 3라운드, 세 라운드 개수를 합쳐 순위를 매겨요.</div>'}${endBtn}`}
  if(g==='speed'){const sp=s.sp,tn=['A팀','B팀'];
   if(sp.ph==='setup'){const mem=ids().filter(k=>sp.team[k]===sp.turn);
    h=`<div class="q">팀 나누기</div><div class="rows">${ids().map(k=>`<div class="row"><span class="nm">${esc(pname(k))}</span><div class="chips">${[0,1].map(t=>`<button class="${sp.team[k]===t?'on':''}" data-c="spteam" data-v='${JSON.stringify({[k]:t})}'>${tn[t]}</button>`).join('')}</div></div>`).join('')}</div>
