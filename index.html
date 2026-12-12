@@ -47,6 +47,7 @@ html.disp .stage{min-height:82vh}
 .frame img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .mframe{width:min(100%,54vh);aspect-ratio:1;margin:0 auto;border-radius:20px;overflow:hidden;background:#e9edf7}
 .mframe svg,.mframe img{width:100%;height:100%;display:block;object-fit:cover}
+.mph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#1b2350;color:#fff;text-align:center}.mph b{font-family:"Black Han Sans";font-weight:400;font-size:2rem}.mph span{font-size:.85rem;opacity:.7}
 html:not(.disp) .mframe{width:min(100%,36vh)}
 .rows{display:flex;flex-direction:column;gap:8px}
 .rvh{word-break:keep-all;text-align:center;font-weight:800;margin:2px 0 10px;font-size:clamp(.9rem,1.6vw,1.25rem)}.rvh b.g{color:var(--ok)}.rvh b.r{color:var(--bad)}
@@ -264,7 +265,21 @@ function faceSVG(f){const sk=SK[f.s]||SK[0],hc=HC[f.hc]||HC[0],dk='#1d1b22',st=(
  if(f.g===1)o+=`<circle cx="77" cy="100" r="16" stroke="#222" stroke-width="3" fill="none"/><circle cx="123" cy="100" r="16" stroke="#222" stroke-width="3" fill="none"/>`+st('M93 100 L107 100',3,'#222');
  if(f.g===2)o+=`<rect x="59" y="88" width="36" height="24" rx="5" stroke="#222" stroke-width="3" fill="none"/><rect x="105" y="88" width="36" height="24" rx="5" stroke="#222" stroke-width="3" fill="none"/>`+st('M95 98 L105 98',3,'#222');
  return o+'</svg>'}
-const montPhotos=()=>(PH.mont||[]).filter(Boolean).map(x=>typeof x==='string'?{u:x,p:personOf(x)}:x);
+let LOCAL={},LOCALL=[];
+const montPhotos=()=>LOCALL.length?LOCALL:(PH.mont||[]).filter(Boolean).map(x=>typeof x==='string'?{u:x,p:personOf(x)}:x);
+const purl=u=>u&&u.startsWith('L:')?(LOCAL[u.slice(2)]||''):u;
+const IDB=()=>new Promise((res,rej)=>{const q=indexedDB.open('party_photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+async function idbAll(){try{const db=await IDB();return await new Promise(res=>{const out=[];const c=db.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const r=c.result;if(r){out.push({r:r.key,b:r.value});r.continue()}else res(out)};c.onerror=()=>res(out)})}catch(e){return[]}}
+async function idbReplace(list){const db=await IDB();await new Promise((res,rej)=>{const t=db.transaction('p','readwrite'),st=t.objectStore('p');st.clear();list.forEach(x=>st.put(x.b,x.r));t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function setLocal(list){Object.values(LOCAL).forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});LOCAL={};LOCALL=[];
+ const IMGX=/\.(jpe?g|png|webp|gif)$/i;const rows=list.filter(x=>IMGX.test(x.r)).map(x=>{const parts=x.r.normalize('NFC').split('/');return{...x,folder:parts.length>1?parts[parts.length-2]:'',file:parts[parts.length-1]}});
+ const folders=new Set(rows.filter(x=>x.folder&&x.folder!=='기타').map(x=>x.folder));
+ rows.sort((a,b)=>a.r<b.r?-1:1).forEach(x=>{LOCAL[x.r]=URL.createObjectURL(x.b);const u='L:'+x.r;
+  if(x.folder==='기타'||!x.folder){const base=personOf(x.file),m=base.match(/^(.+?)\s*닮음$/);if(m&&folders.has(m[1].trim()))LOCALL.push({u,p:base,kind:'like',of:m[1].trim()});else LOCALL.push({u,p:base})}
+  else if(/포즈/.test(x.file))LOCALL.push({u,p:x.folder,kind:'pose'});
+  else LOCALL.push({u,p:x.folder})});
+ return localMeta()}
+function localMeta(){const ppl=new Set(LOCALL.filter(x=>x.kind!=='like').map(x=>x.p));return{n:LOCALL.length,ppl:ppl.size,like:[...new Set(LOCALL.filter(x=>x.kind==='like').map(x=>x.of))],pose:LOCALL.filter(x=>x.kind==='pose').map(x=>x.p)}}
 const personOf=s=>{const b=String(s).split('/').pop().replace(/\.[^.]+$/,'');let n=b;try{n=decodeURIComponent(b)}catch(e){}n=n.normalize('NFC');return n.replace(/[\s_\-]*\(?\d+\)?$/,'').trim()||n};
 const hashS=s=>{let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)}return x>>>0};
 async function loadPhotos(){const IMGX=/\.(jpe?g|png|webp|gif)$/i;
@@ -276,7 +291,26 @@ async function loadPhotos(){const IMGX=/\.(jpe?g|png|webp|gif)$/i;
   const hf=new Set(face.map(f=>f.src));fa.forEach(u=>{if(!hf.has(u))face.push({src:u,name:personOf(u)})});
   const hm=new Set(mont.map(x=>x.u));mo.forEach(u=>{if(!hm.has(u))mont.push({u,p:personOf(u)})})}
  face.sort((a,b)=>hashS(a.src)-hashS(b.src)||(a.src<b.src?-1:1));D.face=face;PH.mont=mont}
-function buildSeq(src,diff,L,alt){const R=Math.round(L*.25),seq=[],shown=new Set(),srcUsed=new Set();
+function buildPhotoSeq(L,alt){const ph=montPhotos(),grp={},like={},pose=[];
+ ph.forEach(x=>{if(x.kind==='like')(like[x.of]=like[x.of]||[]).push(x);else if(x.kind==='pose')pose.push(x);else(grp[x.p]=grp[x.p]||[]).push(x)});
+ pose.forEach(x=>{grp[x.p]=grp[x.p]||[]});
+ const people=shuffle(Object.keys(grp).filter(p=>grp[p].length||pose.some(x=>x.p===p)));let pi=0;
+ const seq=[],first={},cnt={},last={},used=new Set(),likeUsed=new Set();
+ const pick=p=>{const a=grp[p].filter(x=>!used.has(x.u));const c=a.length?a[rnd(a.length)]:grp[p][rnd(grp[p].length)];used.add(c.u);return c};
+ const put=(p,x,noLike)=>{const i=seq.length;if(first[p]==null){first[p]=i;cnt[p]=1;seq.push({k:p,p,u:x.u})}else{const f=seq[first[p]];cnt[p]++;seq.push({k:p,p,u:x.u,rep:1,of:first[p],alt:x.u!==f.u?1:0})}last[p]=i;used.add(x.u);
+  if(L>=12&&!noLike&&!seq[i].rep&&like[p]&&!likeUsed.has(p)&&seq.length<L){likeUsed.add(p);const d=like[p][rnd(like[p].length)];seq.push({k:'like:'+d.u,p:d.p,u:d.u,like:i})}};
+ const posePos=pose.length>=2&&L>=12?3+rnd(Math.max(1,L-8)):-1;let poseDone=posePos<0;
+ while(seq.length<L){const left=L-seq.length;
+  if(!poseDone&&seq.length>=posePos&&left>=2){poseDone=true;const i0=seq.length,pz=shuffle(pose.slice()).slice(0,2);pz.forEach((x,j)=>put(x.p,x,j===0));const q=pz[0].p;if(L>=12&&!seq[i0].rep&&like[q]&&!likeUsed.has(q)&&seq.length<L){likeUsed.add(q);const d=like[q][rnd(like[q].length)];seq.push({k:'like:'+d.u,p:d.p,u:d.u,like:i0})}continue}
+  while(pi<people.length&&first[people[pi]]!=null)pi++;
+  const newLeft=people.length-pi;
+  const pp2=poseDone?[]:pose.slice(0,2).map(x=>x.p);const cands=Object.keys(first).filter(p=>cnt[p]<(pp2.includes(p)?2:3)&&seq.length-last[p]>=2&&(alt?grp[p].some(x=>!used.has(x.u)):true));
+  const doRep=seq.length>=3&&cands.length&&(newLeft<=0||Math.random()<Math.max(.3,1-newLeft/left));
+  if(doRep){const p=cands[rnd(cands.length)];put(p,alt?pick(p):{u:seq[first[p]].u})}
+  else if(newLeft>0){const p=people[pi++];if(grp[p].length)put(p,pick(p))}
+  else break}
+ return seq.slice(0,L)}
+function buildSeq(src,diff,L,alt){if(src==='photo'&&LOCALL.length)return buildPhotoSeq(L,alt);const R=Math.round(L*.25),seq=[],shown=new Set(),srcUsed=new Set();
  const pos=new Set(shuffle([...Array(L).keys()].slice(3)).slice(0,R));const grp={};montPhotos().forEach(x=>(grp[x.p]=grp[x.p]||[]).push(x.u));const people=shuffle(Object.keys(grp));let pi=0;
  for(let p=0;p<L;p++){
   if(pos.has(p)){const cand=seq.map((x,j)=>j).filter(j=>j<=p-2&&!seq[j].rep&&!srcUsed.has(seq[j].k));
@@ -286,7 +320,7 @@ function buildSeq(src,diff,L,alt){const R=Math.round(L*.25),seq=[],shown=new Set
   else{const lk=[0,.3,.6][diff];for(let t=0;t<50&&!it;t++){const bj=seq.length&&Math.random()<lk?rnd(seq.length):-1,base=bj>=0?seq[bj].f:null;const f=base?look(base):rndFace(),k=fkey(f);if(!shown.has(k))it=base?{k,f,like:seq[bj].rep?seq[bj].of:bj}:{k,f}}}
   if(!it)break;shown.add(it.k);seq.push(it)}
  return seq}
-const slide=it=>it?(it.f?faceSVG(it.f):`<img src="${esc(it.u)}" alt="">`):'';
+const slide=it=>it?(it.f?faceSVG(it.f):(()=>{const u=purl(it.u);return u?`<img src="${esc(u)}" alt="">`:`<div class="mph"><b>${esc(it.p||'')}</b><span>사진은 큰 화면에만</span></div>`})()):'';
 function montReview(m,prac){const n=Math.min(m.seq.length,m.n||m.seq.length),seq=m.seq.slice(0,n),log=m.log||[],tag={};let L=0;
  seq.forEach(x=>{if(x.rep&&x.of!=null&&tag[x.of]==null)tag[x.of]='ABCDEFGHIJKLMNOPQRSTUVWXYZ'[L++%26]});
  const c=n<=10?5:n<=12?6:n<=21?7:10,sm=c>=7;
@@ -405,7 +439,18 @@ window.drumroll=drumroll;window.fanfare=fanfare;
  try{speechSynthesis.onvoiceschanged=loadV;loadV();setTimeout(loadV,1500)}catch(e){}
  const pickV=()=>{let v=VOICES.find(x=>x.name===S.voice);if(!v)for(const r of [/natural/i,/online/i,/neural/i,/google/i,/premium|enhanced/i,/yuna/i]){v=VOICES.find(x=>r.test(x.name));if(v)break}return v||VOICES[0]||null};
  const say=(t,rate=1)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';const v=pickV();if(v)u.voice=v;u.rate=rate;u.volume=Math.min(1,VOL()+.25);speechSynthesis.speak(u)}catch(e){}};
- const cover=document.createElement('div');cover.className='cover';cover.innerHTML='<button class="p" style="font-size:1.4rem;padding:20px 30px">화면 시작하기 (소리 켜기)</button>';cover.onclick=()=>{unlock();loadSfx();say(' ');cover.remove()};document.body.appendChild(cover);
+ const cover=document.createElement('div');cover.className='cover';
+ const covTxt=()=>LOCALL.length?`사진 ${S.lp.n}장 · ${S.lp.ppl}명 불러옴`:'몽타주 사진 없음 (자동 생성 얼굴만 가능)';
+ cover.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px;align-items:center"><button class="p" data-start style="font-size:1.4rem;padding:20px 30px">화면 시작하기 (소리 켜기)</button><button class="ln" data-pick style="background:#fff">사진 폴더 불러오기</button><div data-ptxt style="color:#fff;font-weight:700"></div><input type="file" webkitdirectory multiple hidden data-pin></div>`;
+ const ptxt=cover.querySelector('[data-ptxt]'),pin=cover.querySelector('[data-pin]');
+ cover.querySelector('[data-start]').onclick=()=>{unlock();loadSfx();say(' ');cover.remove()};
+ cover.querySelector('[data-pick]').onclick=()=>pin.click();
+ pin.onchange=async()=>{const fs=[...pin.files];if(!fs.length)return;ptxt.textContent='불러오는 중…';
+  const list=fs.map(f=>({r:(f.webkitRelativePath||f.name).normalize('NFC'),b:f}));
+  try{await idbReplace(list)}catch(e){ptxt.textContent='저장 실패: '+e;return}
+  S.lp=setLocal(list);if(S.mont.ph==='setup')S.mont.src='photo';save();ptxt.textContent=covTxt()};
+ document.body.appendChild(cover);
+ S.lp=setLocal(await idbAll());ptxt.textContent=covTxt();save();
 
  const newQ=()=>{S.bk++;S.open=true;S.buzz=null;S.locked={};S.rev=false;S.st=0;S.timer=null;S.hc=false;S.hd=false;S.he=false};
  const setT=sec=>{S.timer={end:now()+sec*1000,dur:sec*1000,fired:false}};
@@ -446,7 +491,7 @@ window.drumroll=drumroll;window.fanfare=fanfare;
   case 'dstart':{S.dict={ph:'write',res:null,dk:'d'+S.i+'_'+Date.now()};setT(+v||40);break}
   case 'dgrade':gradeDict();break;
   case 'mset':Object.assign(S.mont,v||{});break;
-  case 'mstart':{const m=S.mont,seq=buildSeq(m.src,m.diff,S.prac?10:m.len,m.alt);if(seq.length<6)return toastAll('몽타주 사진이 부족해요');seq.forEach(x=>{if(x.u){const im=new Image();im.src=x.u}});Object.assign(m,{seq,i:0,run:(m.run||0)+1,ph:'run',next:now()+3000,last:null,started:false,log:[],n:0,rv:false});S.cnt={};say('3, 2, 1');break}
+  case 'mstart':{const m=S.mont,seq=buildSeq(m.src,m.diff,S.prac?10:m.len,m.alt);if(seq.length<6)return toastAll('몽타주 사진이 부족해요');seq.forEach(x=>{if(x.u){const im=new Image();im.src=purl(x.u)}});Object.assign(m,{seq,i:0,run:(m.run||0)+1,ph:'run',next:now()+3000,last:null,started:false,log:[],n:0,rv:false});S.cnt={};say('3, 2, 1');break}
   case 'mstop':S.mont.n=S.mont.i;S.mont.ph='done';S.mont.rv=!!S.prac;break;
   case 'spteam':{S.sp.team=Object.assign({},S.sp.team,v||{});break}
   case 'sprandom':{const a=shuffle(ids().slice());const t={};a.forEach((k,i)=>t[k]=i%2);S.sp.team=t;break}
@@ -505,7 +550,7 @@ function renderDisplay(){const s=S;let h='';const g=s.g;
  if(g==='mont'){const m=s.mont;
   if(m.ph==='setup')h=`<div class="big mid">몽타주${s.prac?' · 연습':''}</div><div class="q c">앞에서 나왔던 얼굴이 다시 나오면 폰 부저!<br><span style="font-size:.7em">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개 · 처음 나온 얼굴에 누르면 -1개</span></div>`;
   else if(m.ph==='run'){const it=m.seq[m.i],l=m.last;const lr=l?Object.keys(l.res):[];
-   h=`<div class="meta"><span>${m.started?m.i+1:0} / ${m.seq.length}</span><span>${l?(l.rep?(lr.find(k=>l.res[k]==='hit')?esc(pname(lr.find(k=>l.res[k]==='hit')))+' 정답!':'아무도 못 잡음'):(lr.length?`오답 ${lr.length}명 -1`:'')):''}</span></div>${m.started?`<div class="mframe">${slide(it)}</div><div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="rb"/><circle cx="22" cy="22" r="19" class="rf" data-ring/></svg><span data-ringt></span></div>`:'<div class="big mid">곧 시작!</div>'}<div hidden>${m.seq.slice(m.i+1,m.i+4).filter(x=>x.u).map(x=>`<img src="${esc(x.u)}" alt="">`).join('')}</div>`}
+   h=`<div class="meta"><span>${m.started?m.i+1:0} / ${m.seq.length}</span><span>${l?(l.rep?(lr.find(k=>l.res[k]==='hit')?esc(pname(lr.find(k=>l.res[k]==='hit')))+' 정답!':'아무도 못 잡음'):(lr.length?`오답 ${lr.length}명 -1`:'')):''}</span></div>${m.started?`<div class="mframe">${slide(it)}</div><div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="rb"/><circle cx="22" cy="22" r="19" class="rf" data-ring/></svg><span data-ringt></span></div>`:'<div class="big mid">곧 시작!</div>'}<div hidden>${m.seq.slice(m.i+1,m.i+4).filter(x=>x.u).map(x=>`<img src="${esc(purl(x.u))}" alt="">`).join('')}</div>`}
   else if(m.rv)h=montReview(m,s.prac);
   else h=`<div class="q c">몽타주 결과</div><div class="rows">${rankRows(s.cnt,gc)}</div>`}
  if(g==='speed'){const sp=s.sp,tn=['A팀','B팀'];
@@ -561,9 +606,9 @@ function renderHost(){if(S){const ak=S.g==='board'?S.bf+(S.awarded?'1':'0'):'';i
   <div class="ctrl">${B('read','읽어 주기','p','n')}${B('read','천천히 한 번 더','ln','slow')}</div>
   <div class="ctrl">${dd.ph==='idle'?B('dstart','작성 시작 (40초)','p',40)+B('dstart','60초','ln',60):dd.ph==='write'?B('tplus','+5초','ln')+B('dgrade','지금 마감하고 채점','badb'):'<div class="note">채점 완료 · '+(Object.keys(dd.res||{}).map(k=>esc(pname(k))+' '+Math.round((dd.res[k].acc??0)*100)+'%').join(', ')||'제출 없음')+'</div>'}</div>
   ${s.prac?'':`<div class="ctrl">${B('q','◀ 이전','ln',-1,s.i<=0)}${B('q','다음 문장 ▶','ln',1,s.i>=D.dict.length-1)}</div>`}${cntLine()}${endBtn}`}
- if(g==='mont'){const m=s.mont,np=montPhotos().length;
+ if(g==='mont'){const m=s.mont,lp=s.lp||{},np=lp.n||montPhotos().length,npp=lp.n?lp.ppl:new Set(montPhotos().map(x=>x.p)).size;
   if(m.ph==='setup'){const ch=(k,arr,lab)=>`<div class="chips">${arr.map((x,i)=>`<button class="${m[k]===x?'on':''}" data-c="mset" data-v='${JSON.stringify({[k]:x})}'>${esc(lab[i])}</button>`).join('')}</div>`;
-   h=`<div class="q">몽타주 설정</div><div class="lab">얼굴</div>${ch('src',['gen','photo'],['자동 생성 얼굴',`올린 사진 (${np}장 · ${new Set(montPhotos().map(x=>x.p)).size}명)`])}${m.src==='gen'?`<div class="lab">난이도</div>${ch('diff',[0,1,2],['쉬움','보통','어려움'])}`:`<div class="lab">다시 나올 때</div>${ch('alt',[false,true],['같은 사진','같은 사람의 다른 사진'])}<div class="note">사람 수만큼만 새 얼굴이 나와요. ${m.len}장이면 서로 다른 사람 약 ${Math.ceil(m.len*.75)}명이 필요해요.</div>`}
+   h=`<div class="q">몽타주 설정</div><div class="lab">얼굴</div>${ch('src',['gen','photo'],['자동 생성 얼굴',`사진 (${np}장 · ${npp}명)`])}${m.src==='gen'?`<div class="lab">난이도</div>${ch('diff',[0,1,2],['쉬움','보통','어려움'])}`:`<div class="lab">다시 나올 때</div>${ch('alt',[false,true],['같은 사진','같은 사람의 다른 사진'])}<div class="note">${lp.n?`한 사람이 최대 3번까지 나와요.${(lp.like||[]).length?` ${lp.like.join('·')} 사진이 처음 나오면 바로 다음에 닮은꼴이 한 번 나와요.`:''}${(lp.pose||[]).length>=2?` ${lp.pose.join('·')} 포즈 사진은 연달아 나와요.`:''}`:'사진은 큰 화면 표지의 "사진 폴더 불러오기"로 넣어요.'}</div>`}
    <div class="lab">장수</div>${ch('len',[20,30,40],['20장','30장','40장'])}<div class="lab">속도</div>${ch('speed',[2,3,4,5],['2초','3초','4초','5초'])}
    <div class="note">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개, 처음 나온 얼굴에 누르면 -1개. 끝까지 진행돼요. 순위 1~3위 5·4·3포인트.</div><div class="ctrl">${B('mstart',s.prac?'연습 시작 (10장, 3초 뒤)':'시작 (3초 뒤)','p','',m.src==='photo'&&np<10)}</div>${cntLine()}${endBtn}`}
   else if(m.ph==='run'){const it=m.seq[m.i];h=`<div class="meta"><span>${m.i+1}/${m.seq.length}</span><span>${it&&it.rep?'지금: 다시 나온 얼굴':'지금: 처음 나온 얼굴'}</span></div><div class="mframe">${slide(it)}</div>${cntLine()}<div class="ctrl">${B('mstop','중단','ln')}</div>`}
