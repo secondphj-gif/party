@@ -416,16 +416,16 @@ const normS=v=>v?deep(fresh(),v):null;
 async function runDisplay(){
  const saved=await new Promise(res=>{let done=false;net.on('state',v=>{if(!done){done=true;res(v)}})});
  S=saved&&saved.g?normS(saved):fresh();
- if(S.mont.ph==='run')S.mont.ph='setup';if(S.drop.ph==='count'){S.drop.ph='ready'}
+ if(S.mont.ph==='run'){if(S.prac)S.mont.ph='setup';else S.mont.next=now()+4000}if(S.drop.ph==='count'){S.drop.ph='ready'}
  const save=()=>{net.set('state',S);render()};
  const FSEEN=new Set();
- net.on('fa',v=>{if(!S||S.g!=='face'||S.rules)return;const cur=(v||{})[S.bk]||{};let ch=false;
-  Object.keys(cur).sort().forEach(k=>{const id=S.bk+'/'+k;if(FSEEN.has(id))return;FSEEN.add(id);const a=cur[k]||{};if(S.rev||!P[a.w])return;
+ let FAV=null;const procFa=()=>{const v=FAV;if(!S||S.g!=='face'||S.rules)return;const cur=(v||{})[S.bk]||{};let ch=false;
+  Object.keys(cur).sort().forEach(k=>{const id=S.bk+'/'+k;if(FSEEN.has(id))return;const a=cur[k]||{};if(!P[a.w])return;FSEEN.add(id);if(S.rev)return;
    const it=S.prac?S.fp:(S.fq||[])[S.i];if(!it)return;const t=fnorm(a.t);if(!t)return;
-   if([it.n,...(it.al||[])].some(x=>fnorm(x)===t)){S.rev=true;S.fwin=a.w;if(!S.prac)S.cnt[a.w]=(S.cnt[a.w]||0)+1;sfx('correct');ch=true}
-   else{S.fw=S.fw||[];if(!S.fw.some(x=>fnorm(x.t)===t)){S.fw.push({w:a.w,t:String(a.t).slice(0,20)});sfx('wrong');ch=true}}});
-  if(ch)save()});
- net.on('players',v=>{P=v||{};const live=k=>P[k]&&P[k].name;let ch=false;
+   if([it.n,...(it.al||[])].some(x=>fnorm(x)===t)){S.rev=true;S.fwin=a.w;if(!S.prac)S.cnt[a.w]=(S.cnt[a.w]||0)+1;sfx('reveal',()=>sfx('correct'));ch=true}
+   else{S.fw=S.fw||[];if(!S.fw.some(x=>fnorm(x.t)===t)){S.fw.push({w:a.w,t:String(a.t).slice(0,20)});sfx('wronglist',()=>sfx('wrong'));ch=true}}});
+  if(ch)save()};net.on('fa',v=>{FAV=v;procFa()});
+ let NP0=-1;net.on('players',v=>{P=v||{};const live=k=>P[k]&&P[k].name;let ch=false;const np=Object.keys(P).filter(live).length;if(NP0>=0&&np>NP0)sfx('join');NP0=np;procFa();
   if(S.buzz&&!live(S.buzz.pid)){S.buzz=null;S.bk++;S.open=BUZZG.includes(S.g)&&!S.rev;ch=true}
   if(S.sp&&S.sp.exp&&!live(S.sp.exp)){if(S.sp.ph==='run')spDone();S.sp.exp=null;ch=true}
   ch?save():render()});
@@ -448,17 +448,19 @@ async function runDisplay(){
 const drumroll=(dur=2.2)=>{const n=dur>6?'drumroll_long':'drumroll',hit=n==='drumroll'?3.0:5.4;if(!SFXB[n]||!playBuf(n,Math.max(0,dur-hit),Math.max(0,hit-dur)))drumroll0(dur)};
 const fanfare=(at=0,big=false)=>{if(!playBuf(big?'fanfare_big':'fanfare',at))fanfare0(at)};
 window.drumroll=drumroll;window.fanfare=fanfare;
- const SFXB={};const loadSfx=async()=>{if(!ac)return;for(const n of ['buzz','correct','wrong','tick','hint','timeup','drumroll','drumroll_long','fanfare','fanfare_big']){if(SFXB[n])continue;try{const r=await fetch('sfx/'+n+'.mp3');SFXB[n]=await ac.decodeAudioData(await r.arrayBuffer())}catch(e){}}};
+ const SFXB={};const loadSfx=async()=>{if(!ac)return;for(const n of ['buzz','correct','wrong','tick','hint','timeup','drumroll','drumroll_long','fanfare','fanfare_big','reveal','trap','wronglist','round','join']){if(SFXB[n])continue;try{const r=await fetch('sfx/'+(['reveal','trap','wronglist','round','join'].includes(n)?'sfx_':'')+n+'.mp3');SFXB[n]=await ac.decodeAudioData(await r.arrayBuffer())}catch(e){}}};
+ const BGM={};let bgmCur='';const bgmWant=()=>{const s=S;if(!s||s.bgm===false||!ac)return '';const g=s.g;if(g==='final')return 'result';if(g==='dict')return '';if(g==='drop')return 'bonus';if(g==='lobby'||g==='intro'||g==='board'||s.rules)return 'lobby';if(g==='mont')return s.mont.ph==='run'?'montage':'lobby';return 'think'};
+ const bgmUpd=()=>{const w=bgmWant();const lv=Math.min(1,VOL()*(S&&S.bgmv!=null?S.bgmv:.35));for(const k in BGM)BGM[k].volume=lv;if(w===bgmCur)return;const old=BGM[bgmCur];if(old)old.pause();bgmCur=w;if(!w)return;let a=BGM[w];if(!a){a=BGM[w]=new Audio('sfx/bgm_'+w+'.mp3');a.loop=w!=='result'}a.volume=lv;a.currentTime=0;if(w==='result'){setTimeout(()=>{if(bgmCur==='result')a.play().catch(()=>{})},2600)}else a.play().catch(()=>{})};window.bgmUpd=bgmUpd;
  const sfx=(n,fb)=>{try{if(ac&&mg&&SFXB[n]){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SFXB[n];g.gain.value=1.4;s.connect(g);g.connect(mg);s.start();return}}catch(e){}fb&&fb()};
  let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));net.set('voices',VOICES.map(v=>v.name).slice(0,30))}catch(e){}};
  try{speechSynthesis.onvoiceschanged=loadV;loadV();setTimeout(loadV,1500)}catch(e){}
  const pickV=()=>{let v=VOICES.find(x=>x.name===S.voice);if(!v)for(const r of [/natural/i,/online/i,/neural/i,/google/i,/premium|enhanced/i,/yuna/i]){v=VOICES.find(x=>r.test(x.name));if(v)break}return v||VOICES[0]||null};
  const say=(t,rate=1)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';const v=pickV();if(v)u.voice=v;u.rate=rate;u.volume=Math.min(1,VOL()+.25);speechSynthesis.speak(u)}catch(e){}};
  const cover=document.createElement('div');cover.className='cover';
- const covTxt=()=>LOCALL.length?`사진 ${S.lp.n}장 · ${S.lp.ppl}명 불러옴`:'몽타주 사진 없음 (자동 생성 얼굴만 가능)';
+ const covTxt=()=>(LOCALL.length?`사진 ${S.lp.n}장 · ${S.lp.ppl}명 불러옴`:'몽타주 사진 없음 (자동 생성 얼굴만 가능)')+((S.lp&&S.lp.fq)?` · 인물 맞추기 ${S.lp.fq}문제`:' · 인물 맞추기 사진 없음');
  cover.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px;align-items:center"><button class="p" data-start style="font-size:1.4rem;padding:20px 30px">화면 시작하기 (소리 켜기)</button><button class="ln" data-pick style="background:#fff">사진 폴더 불러오기</button><div data-ptxt style="color:#fff;font-weight:700"></div><input type="file" webkitdirectory multiple hidden data-pin></div>`;
  const ptxt=cover.querySelector('[data-ptxt]'),pin=cover.querySelector('[data-pin]');
- cover.querySelector('[data-start]').onclick=()=>{unlock();loadSfx();say(' ');cover.remove()};
+ cover.querySelector('[data-start]').onclick=()=>{unlock();loadSfx();say(' ');cover.remove();bgmUpd()};
  cover.querySelector('[data-pick]').onclick=()=>pin.click();
  pin.onchange=async()=>{const fs=[...pin.files];if(!fs.length)return;ptxt.textContent='불러오는 중…';
   const list=fs.map(f=>({r:(f.webkitRelativePath||f.name).normalize('NFC'),b:f}));
@@ -472,7 +474,7 @@ window.drumroll=drumroll;window.fanfare=fanfare;
  const len=g=>g==='face'?(S.fq||[]).length:(D[g]||[]).length;
  function finalizeMont(){const m=S.mont,it=m.seq[m.i];if(!it)return;const e=(MB[m.run]||{})[m.i]||{};const ks=Object.keys(e).filter(k=>P[k]).sort((a,b)=>e[a]-e[b]);const res={};
   ks.forEach((k,j)=>{if(it.rep){if(j===0){S.cnt[k]=(S.cnt[k]||0)+1;res[k]='hit'}else res[k]='late'}else{S.cnt[k]=(S.cnt[k]||0)-1;res[k]='wrong'}});
-  m.last={i:m.i,rep:!!it.rep,res};m.log=m.log||[];m.log[m.i]={r:res}}
+  if(!it.rep&&it.like&&ks.length)sfx('trap');m.last={i:m.i,rep:!!it.rep,res};m.log=m.log||[];m.log[m.i]={r:res}}
  function endDropRound(){const d=S.drop;
   if(S.prac){const e=PR.p||{};const ps=Object.keys(e).filter(k=>P[k]&&e[k].t>=(d.startAt||0)-1000).map(k=>({who:k,amt:e[k].amt,t:e[k].t})).sort((a,b)=>a.t-b.t);const w=ps[ps.length-1];d.plast={ps,who:w?w.who:null,amt:w?w.amt:0};d.ph='pracDone';sfx('timeup',()=>tone(220,.5,.3));return}
   const prev=new Set(Object.keys(d.used));const e=PR[d.r]||{};
@@ -486,6 +488,8 @@ window.drumroll=drumroll;window.fanfare=fanfare;
    if(v==='drop')Object.assign(S.drop,{ph:'setup',used:{},log:[],rv:0,r:1});break}
   case 'rulesEnd':{S.rules=false;S.open=BUZZG.includes(S.g)&&!S.rev;tone(660,.15,.2);break}
   case 'vol':{S.vol=Math.max(0,Math.min(1,+v||0));setVol();break}
+  case 'bgm':S.bgm=!!v;break;
+  case 'bgmv':S.bgmv=Math.max(0,Math.min(1,+v||0));break;
   case 'voice':{S.voice=String(v||'');break}
   case 'saytest':{say('안녕하세요. 왁자1지껄 신나는 게임에 오신 것을 환영합니다.');return}
   case 'sfxtest':{const L=['buzz','correct','wrong','hint','timeup'];L.forEach((n,i)=>setTimeout(()=>sfx(n),i*700));setTimeout(()=>{drumroll(1.5);fanfare(1.6)},L.length*700);setTimeout(()=>{drumroll(2.2);fanfare(2.4,true)},L.length*700+5500);return}
@@ -506,7 +510,7 @@ window.drumroll=drumroll;window.fanfare=fanfare;
   case 'dstart':{S.dict={ph:'write',res:null,dk:'d'+S.i+'_'+Date.now()};setT(+v||40);break}
   case 'dgrade':gradeDict();break;
   case 'mset':Object.assign(S.mont,v||{});break;
-  case 'mstart':{const m=S.mont,keep=!!(v&&v.keep)&&!S.prac&&m.rd>=1;if(!keep)m.pu=[];const seq=buildSeq(m.src,m.diff,S.prac?10:m.len,m.alt,new Set(m.pu||[]));if(seq.length<6)return toastAll('몽타주 사진이 부족해요');seq.forEach(x=>{if(x.u){const im=new Image();im.src=purl(x.u)}});Object.assign(m,{seq,i:0,run:(m.run||0)+1,ph:'run',next:now()+3000,last:null,started:false,log:[],n:0,rv:false,rd:S.prac?0:(keep?m.rd+1:1),pu:[...(m.pu||[]),...seq.filter(x=>x.u).map(x=>x.u)]});if(!keep)S.cnt={};say(m.rd>1?`${m.rd}라운드, 3, 2, 1`:'3, 2, 1');break}
+  case 'mstart':{const m=S.mont,keep=!!(v&&v.keep)&&!S.prac&&m.rd>=1;if(!keep)m.pu=[];const seq=buildSeq(m.src,m.diff,S.prac?10:m.len,m.alt,new Set(m.pu||[]));if(seq.length<6)return toastAll('몽타주 사진이 부족해요');seq.forEach(x=>{if(x.u){const im=new Image();im.src=purl(x.u)}});Object.assign(m,{seq,i:0,run:(m.run||0)+1,ph:'run',next:now()+3000,last:null,started:false,log:[],n:0,rv:false,rd:S.prac?0:(keep?m.rd+1:1),pu:[...(m.pu||[]),...seq.filter(x=>x.u).map(x=>x.u)]});if(!keep)S.cnt={};sfx('round');say(m.rd>1?`${m.rd}라운드, 3, 2, 1`:'3, 2, 1');break}
   case 'mstop':S.mont.n=S.mont.i;S.mont.ph='done';S.mont.rv=!!S.prac;break;
   case 'spteam':{S.sp.team=Object.assign({},S.sp.team,v||{});break}
   case 'sprandom':{const a=shuffle(ids().slice());const t={};a.forEach((k,i)=>t[k]=i%2);S.sp.team=t;break}
@@ -547,7 +551,7 @@ window.drumroll=drumroll;window.fanfare=fanfare;
   if(ch)save()},100);
  window.renderFn=renderDisplay;save()}
 
-function renderDisplay(){const s=S;let h='';const g=s.g;
+function renderDisplay(){const s=S;let h='';const g=s.g;try{window.bgmUpd&&window.bgmUpd()}catch(e){}
  const head=`<div class="top"><div class="logo">왁자1지껄 신나는 게임</div><span class="chip">${esc(GN[g]||'')}</span><span class="chip">참가자 ${ids().length}명</span>${s.prac&&g!=='lobby'?'<span class="chip pr">연습 중 · 점수 없음</span>':''}${MOCK?'<span class="chip">테스트 모드</span>':''}</div>`;
  const bz=s.buzz?`<div class="banner"><span>${esc(pname(s.buzz.pid))}</span><small>먼저 눌렀어요!</small></div>`:(s.open?'<div class="note c">부저 열림 — 폰에서 누르세요!</div>':'');
  if(g==='lobby'){const url=joinURL();
@@ -564,7 +568,7 @@ function renderDisplay(){const s=S;let h='';const g=s.g;
  if(g==='face'){const f=s.prac?s.fp:(s.fq||[])[s.i];const fw=s.fw||[];h=f?`<div class="meta"><span>${s.prac?'연습 문제':`${s.i+1} / ${(s.fq||[]).length}`}</span><span>${s.rev?(s.fwin?esc(pname(s.fwin))+' 정답!':'정답 공개'):'폰에 이름을 써서 제출!'}</span></div><div class="fqi"><img src="${esc(purl(s.rev?f.a:f.q))}" alt=""></div>${s.rev?`<div class="ans c">${esc(f.n)}${(f.al||[]).length?` <small>(${esc(f.al.join(', '))})</small>`:''}</div>`:''}<div class="fwl">${fw.length?`<b>오답 :</b> ${fw.map(x=>esc(x.t)).join(', ')}`:''}</div>`:`<div class="q c mid">인물 맞추기 사진이 없어요<br><span style="font-size:.6em">큰 화면 표지에서 사진 폴더를 불러와 주세요</span></div>`}
  if(g==='mont'){const m=s.mont;
   if(m.ph==='setup')h=`<div class="big mid">몽타주${s.prac?' · 연습':''}</div><div class="q c">앞에서 나왔던 얼굴이 다시 나오면 폰 부저!<br><span style="font-size:.7em">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개 · 처음 나온 얼굴에 누르면 -1개</span></div>`;
-  else if(m.ph==='run'){const it=m.seq[m.i],l=m.last;const lr=l?Object.keys(l.res):[];
+  else if(m.ph==='run'){const it=m.seq[m.i],l=m.last;const lr=l?Object.keys(l.res||{}):[];
    h=`<div class="meta"><span>${m.rd>=1?m.rd+'라운드 · ':''}${m.started?m.i+1:0} / ${m.seq.length}</span><span>${l?(l.rep?(lr.find(k=>l.res[k]==='hit')?esc(pname(lr.find(k=>l.res[k]==='hit')))+' 정답!':'아무도 못 잡음'):(lr.length?`오답 ${lr.length}명 -1`:'')):''}</span></div>${m.started?`<div class="mframe">${slide(it)}</div><div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="rb"/><circle cx="22" cy="22" r="19" class="rf" data-ring/></svg><span data-ringt></span></div>`:'<div class="big mid">곧 시작!</div>'}<div hidden>${m.seq.slice(m.i+1,m.i+4).filter(x=>x.u).map(x=>`<img src="${esc(purl(x.u))}" alt="">`).join('')}</div>`}
   else if(m.rv)h=montReview(m,s.prac);
   else h=`<div class="q c">몽타주 ${m.rd>=1?m.rd+'라운드까지 ':''}결과</div><div class="rows">${rankRows(s.cnt,gc)}</div>`}
@@ -658,7 +662,7 @@ function renderHost(){if(S){const ak=S.g==='board'?S.bf+(S.awarded?'1':'0'):'';i
   else h=`<div class="q">결과 공개 ${d.rv}/${d.log.length}</div><div class="ctrl">${B('drv','한 판씩 공개','p','',d.rv>=d.log.length)}</div>`}
  if(s.rules&&RULES(s.drop)[g]&&g!=='drop')h=`<div class="q">${esc(GN[g])} · 설명</div><div class="note">큰 화면과 폰에 게임 방법이 떠 있어요. 읽어 준 다음 연습으로 넘어가요.</div><ol class="rules" style="font-size:1rem">${RULES(s.drop)[g].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="ctrl">${B('rulesEnd',g==='speed'?'설명 끝 → 팀 나누기':'설명 끝 → 연습 시작','p')}</div>`;
  const vopts=(VLIST||[]).map(n=>`<option value="${esc(n)}"${n===s.voice?' selected':''}>${esc(n)}</option>`).join('');
- const sound=`<div class="lab">소리</div><div class="row" style="background:none;padding:0"><span class="nm" style="min-width:3em">볼륨</span><input type="range" id="vol" min="0" max="100" step="5" value="${Math.round((s.vol??.8)*100)}" style="flex:1;padding:0"><span class="note">${Math.round((s.vol??.8)*100)}</span></div><div class="ctrl">${B('sfxtest','효과음 테스트','ln')}${B('saytest','목소리 미리 듣기','ln')}</div><div class="lab">받아쓰기 목소리 (큰 화면 노트북에 있는 목소리)</div><select id="voice" style="font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);width:100%"><option value="">자동 (가장 자연스러운 목소리)</option>${vopts}</select><div class="note">큰 화면을 마이크로소프트 엣지로 열면 'Natural'이 붙은 아나운서 같은 목소리를 고를 수 있어요.</div>`;
+ const sound=`<div class="lab">소리</div><div class="row" style="background:none;padding:0"><span class="nm" style="min-width:3em">볼륨</span><input type="range" id="vol" min="0" max="100" step="5" value="${Math.round((s.vol??.8)*100)}" style="flex:1;padding:0"><span class="note">${Math.round((s.vol??.8)*100)}</span></div><div class="ctrl">${B('bgm',s.bgm===false?'배경음악 켜기':'배경음악 끄기','ln',s.bgm===false?1:0)}${B('bgmv','음악 작게','ln',.2)}${B('bgmv','음악 보통','ln',.35)}${B('bgmv','음악 크게','ln',.6)}${B('sfxtest','효과음 테스트','ln')}${B('saytest','목소리 미리 듣기','ln')}</div><div class="lab">받아쓰기 목소리 (큰 화면 노트북에 있는 목소리)</div><select id="voice" style="font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);width:100%"><option value="">자동 (가장 자연스러운 목소리)</option>${vopts}</select><div class="note">큰 화면을 마이크로소프트 엣지로 열면 'Natural'이 붙은 아나운서 같은 목소리를 고를 수 있어요.</div>`;
  $('#app').innerHTML=`<div class="top"><div class="logo">사회자</div><span class="chip">${esc(GN[g]||'')}</span>${MOCK?'<span class="chip">테스트 모드</span>':''}</div><div class="stage">${h}</div><details id="more" style="margin-top:12px"${navOpen?" open":""}><summary style="cursor:pointer;font-weight:700">참가자 관리 · 게임 바로 이동 · 기타</summary><div class="stage" style="min-height:0;margin-top:8px"><div class="lab">참가자 ${ids().length}명 (● 접속 ○ 끊김 ✓ 연결 확인)</div>${memberRows()}<div class="note">실수로 나간 친구는 같은 이름을 다시 넣으면 점수 그대로 들어와요 (연결이 끊긴 이름만). 집에 간 친구는 삭제하면 돼요.</div>${sound}<div class="lab">게임 바로 이동</div>${nav}<div class="ctrl">${B('reset','전체 초기화 (참가자·점수 모두 삭제)','badb','',false)}</div></div></details>`;tickUI()}
 
 // ============ 참가자 폰 ============
@@ -739,7 +743,9 @@ if(c==='dsub'){const t=((await settle($('#dict')))||'').trim();if(!S||S.g!=='dic
   if(c==='press'){const d=S.drop;if(Object.values(myPress).some(Boolean))return;myPress[d.r]=d.cur;LS.set('pg_press_'+ROOM+SLOT,myPress);try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}await net.set(`press/${d.r}/${ME.id}`,{amt:d.cur,t:net.ts()});renderPlayer();return}
  }}
 document.addEventListener('change',e=>{if(MODE!=='host')return;if(e.target.id==='vol')send('vol',(+e.target.value||0)/100);if(e.target.id==='voice')send('voice',e.target.value)});
-document.addEventListener('keydown',e=>{if(MODE!=='player'||e.key!=='Enter'||e.isComposing)return;if(e.target.id==='nm'){e.preventDefault();const b=document.querySelector('[data-c=join]');b&&onAct(b,e)}if(e.target.id==='dict'){e.preventDefault();const b=document.querySelector('[data-c=dsub]');b&&onAct(b,e)}if(e.target.id==='fans'){e.preventDefault();const b=document.querySelector('[data-c=fsub]');b&&onAct(b,e)}});
+let PENT=null;const IMEIDS=['nm','dict','fans'];document.addEventListener('compositionend',e=>{if(PENT&&PENT===e.target){const t=PENT;PENT=null;setTimeout(()=>entAct(t),30)}});
+const entAct=el=>{const m={nm:'join',dict:'dsub',fans:'fsub'}[el.id];const b=m&&document.querySelector('[data-c='+m+']');b&&onAct(b,{preventDefault(){},target:b})};
+document.addEventListener('keydown',e=>{if(MODE!=='player'||e.key!=='Enter')return;if(e.isComposing||e.keyCode===229){if(IMEIDS.includes(e.target.id)){const t=e.target;PENT=t;setTimeout(()=>{if(PENT===t){PENT=null;entAct(t)}},300)}return}if(e.target.id==='nm'){e.preventDefault();const b=document.querySelector('[data-c=join]');b&&onAct(b,e)}if(e.target.id==='dict'){e.preventDefault();const b=document.querySelector('[data-c=dsub]');b&&onAct(b,e)}if(e.target.id==='fans'){e.preventDefault();const b=document.querySelector('[data-c=fsub]');b&&onAct(b,e)}});
 document.addEventListener('compositionend',e=>{if(e.target.id==='dict'&&S&&S.dict)DRAFT[S.dict.dk]=e.target.value});
 // 게임 중 화면 꺼짐 방지 (지원하는 폰에서만: 안드로이드 크롬, iOS 16.4 이상)
 let wl=null;const keepAwake=async()=>{try{if(!wl&&'wakeLock' in navigator&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(_){}};

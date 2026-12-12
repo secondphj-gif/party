@@ -161,19 +161,16 @@ async def main():
         assert s_after_mont.get('cnt') == s_before_mont.get('cnt'), 'reload 직후 cnt 손실'
         assert s_after_mont['mont'].get('rd') == 2, 'reload 직후 rd 손실'
 
-        # 호스트에 남아 있는 시작 버튼을 눌렀을 때 어떻게 되는지도 기록 (버그 여부 확인)
-        mstart_btn = h.locator('.stage [data-c=mstart]')
-        if await mstart_btn.count():
-            await mstart_btn.first.click()
-            await h.wait_for_timeout(600)
-            s_after_click = await st()
-            print('3b-1 after clicking host mstart post-reload:', {
-                'rd': s_after_click['mont'].get('rd'),
-                'cnt': s_after_click.get('cnt'),
-                'ph': s_after_click['mont'].get('ph'),
-            })
-            await h.click('[data-c=mstop]')
-            await h.wait_for_timeout(400)
+        # 고침: 새로고침 뒤 같은 라운드를 이어서 진행해야 함 (setup으로 되돌아가지 않음)
+        assert s_after_mont['mont'].get('ph') == 'run', '새로고침 뒤 라운드가 이어지지 않음'
+        i0 = s_after_mont['mont'].get('i')
+        await d.wait_for_timeout(6500)
+        s_res = await st()
+        print('3b-1 resumed:', {'i0': i0, 'i': s_res['mont'].get('i'), 'ph': s_res['mont'].get('ph'), 'rd': s_res['mont'].get('rd')})
+        assert s_res['mont'].get('i') > i0 or s_res['mont'].get('ph') == 'done', '새로고침 뒤 슬라이드가 넘어가지 않음'
+        assert s_res['mont'].get('rd') == 2
+        await h.click('[data-c=mstop]')
+        await h.wait_for_timeout(400)
 
         # 누적 포인트 확보(3d 테스트용): 몽타주 점수 확정
         await h.click('[data-c=end]')

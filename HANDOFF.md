@@ -45,7 +45,7 @@
 | `config.js` | Firebase 설정, `hostKey: "party1212"`, `room: "party"`. index.html에서 `config.js?v=…`로 캐시 무효화 |
 | `photos.js` | 사진 수동 목록 (지금은 비어 있음. 아래 6장 참고) |
 | `images/face/`, `images/mont/` | 사진 폴더 (현재 `.gitkeep`만 있음) |
-| `sfx/*.mp3` | 효과음. `CREDITS.txt`에 출처 (Kenney CC0 UI 효과음 + Mixkit 드럼롤·팡파르) |
+| `sfx/*.mp3` | 효과음·배경음악. `CREDITS.txt`에 출처 (Kenney CC0 UI 효과음 + Mixkit 드럼롤·팡파르 + Gemini 웹으로 만든 `bgm_*`·`sfx_*`) |
 | `안내서.md` | 사용자용 설명서 (행사 당일 체크리스트, 게임별 진행법, 사진 넣는 법) |
 | `tests/*.py` | Playwright 테스트 (8장 참고) |
 
@@ -177,6 +177,7 @@
 
 - WebAudio 마스터 게인 + 컴프레서, 볼륨은 `S.vol` (사회자 화면 슬라이더).
 - 효과음 파일은 표지 클릭 시 로드 (브라우저 자동재생 정책 때문).
+- 배경음악: 큰 화면에서만 `bgmUpd()`가 화면에 맞춰 곡을 고름 (대기·규칙=lobby, 문제=think, 몽타주 진행=montage, 보너스=bonus, 최종 순위=result 1회, 받아쓰기는 끔). 사회자 `bgm`(켜기/끄기), `bgmv`(작게 0.2·보통 0.35·크게 0.6).
 - `drumroll(dur)`: 파일의 "쾅" 지점(3.0초)이 dur에 맞게 재생 위치를 조정. 파일이 없으면 합성음으로 대체.
 - `fanfare(at, big)`: 큰 팡파르는 최종 순위와 보너스 마지막 공개 때.
 - TTS: 브라우저 `speechSynthesis`. `pickV()`가 "Natural"/"Online" 목소리를 우선 선택하므로, **큰 화면은 엣지로 여는 걸 권장**. 사회자 화면에서 목소리 선택·미리 듣기 가능.

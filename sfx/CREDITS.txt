@@ -2,3 +2,6 @@ sfx/*.mp3 (buzz, correct, wrong, tick, hint, timeup): Kenney "Interface Sounds" 
 
 drumroll.mp3, drumroll_long.mp3, fanfare.mp3, fanfare_big.mp3
 - Mixkit (https://mixkit.co) free sound effects: Drum Roll (#566), Tension and suspense drum roll (#577), Successful horns fanfare (#722), Grand brass fanfare (#631). Mixkit Sound Effects Free License. 개인 파티용.
+
+bgm_lobby, bgm_think, bgm_montage, bgm_bonus, bgm_result, sfx_reveal, sfx_trap, sfx_wronglist, sfx_round, sfx_join
+- Google Gemini 웹 "음악 만들기"(Lyria)로 이 파티용으로 직접 생성한 연주곡·효과음 (2026-12-12). 음량·루프 후처리는 FFmpeg.
