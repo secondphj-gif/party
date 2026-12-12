@@ -126,9 +126,10 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Q=new URLSearchParams(location.search);
 const CFG=window.CFG||{},PH=window.PHOTOS||{face:[],mont:[]};
+const joinURL=()=>{const q=[];if(Q.has('mock'))q.push('mock');if(Q.get('room'))q.push('room='+encodeURIComponent(ROOM));return location.origin+location.pathname+(q.length?'?'+q.join('&'):'')};
 const MODE=['display','host'].includes(Q.get('mode'))?Q.get('mode'):'player';
 const MOCK=Q.has('mock')||!(CFG.firebase&&CFG.firebase.apiKey&&!/여기에/.test(CFG.firebase.apiKey));
-const ROOM=CFG.room||'party',HKEY=CFG.hostKey||'1234',SLOT=Q.get('slot')||'';
+const ROOM=(Q.get('room')||'').replace(/[^\w-]/g,'')||CFG.room||'party',HKEY=CFG.hostKey||'1234',SLOT=Q.get('slot')||'';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -405,7 +406,7 @@ function proposal(){const g=S.bf,pts=g==='mont'?(S.ptsM||[5,4,3]):(S.pts||[3,2,1
 
 // Firebase는 빈 객체·배열을 저장하지 않아서, 받은 상태에 기본값을 다시 채워요
 const fresh=()=>({g:'lobby',i:0,bk:1,open:false,buzz:null,locked:{},rev:false,hc:false,hd:false,he:false,prac:false,rules:false,flash:null,vol:0.8,voice:'',cnt:{},timer:null,st:0,score:{},pts:[3,2,1],tpts:2,bf:null,award:null,awarded:false,
-  dict:{ph:'idle',res:null},mont:{ph:'setup',src:'gen',diff:1,alt:true,len:20,speed:3,run:0,seq:[],i:0,next:0,last:null},
+  dict:{ph:'idle',res:null},mont:{ph:'setup',src:'gen',diff:1,alt:true,len:25,speed:3,run:0,seq:[],i:0,next:0,last:null},
   sp:{team:{},turn:0,exp:null,cat:0,dur:90,ph:'setup',ws:[],k:0,got:[],pass:0,res:[0,0],used:[]},
   drop:{ph:'setup',rounds:3,r:1,max:20000,step:1000,intv:2,cur:0,next:0,used:{},log:[],rv:0}});
 const deep=(d,v)=>{if(Array.isArray(d))return Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):JSON.parse(JSON.stringify(d)));
@@ -549,7 +550,7 @@ window.drumroll=drumroll;window.fanfare=fanfare;
 function renderDisplay(){const s=S;let h='';const g=s.g;
  const head=`<div class="top"><div class="logo">왁자1지껄 신나는 게임</div><span class="chip">${esc(GN[g]||'')}</span><span class="chip">참가자 ${ids().length}명</span>${s.prac&&g!=='lobby'?'<span class="chip pr">연습 중 · 점수 없음</span>':''}${MOCK?'<span class="chip">테스트 모드</span>':''}</div>`;
  const bz=s.buzz?`<div class="banner"><span>${esc(pname(s.buzz.pid))}</span><small>먼저 눌렀어요!</small></div>`:(s.open?'<div class="note c">부저 열림 — 폰에서 누르세요!</div>':'');
- if(g==='lobby'){const url=location.origin+location.pathname+(MOCK?'?mock':'');
+ if(g==='lobby'){const url=joinURL();
   h=`<div class="stage"><div class="lobby"><div class="rows"><div class="qr" id="qr"></div><div class="url">${esc(url)}</div></div>
   <div class="rows"><div class="q" style="font-size:clamp(1.3rem,3vw,2.2rem)">QR 찍고 이름 입력 →<br>폰 버튼을 꾹 눌러 연결 확인!</div><div class="lab" style="font-size:1.3rem">입장 ${ids().length}명 · 연결 확인 ${ids().filter(k=>P[k].ok).length}명</div><div class="tiles">${ids().map(k=>`<div class="tile${P[k].hold?' hold':''}${P[k].ok?' ok':''}${P[k].on===false?' off':''}"><span>${esc(P[k].name)}</span><small>${P[k].hold?'누르는 중!':P[k].on===false?'연결 끊김':P[k].ok?'확인 완료':'확인 전'}</small></div>`).join('')||'<span class="note">아직 없어요</span>'}</div></div></div></div>`;
   $('#app').innerHTML=head+h;drawQR(url);return}
@@ -586,14 +587,14 @@ function renderDisplay(){const s=S;let h='';const g=s.g;
    h=`<div class="dfin"><div class="q c">누가 언제 눌렀을까?</div>${d.log.slice(0,d.rv).map(l=>`<div class="lab">${l.r}판</div><div class="rows${(l.ps||[]).length>2?' two':''}">${(l.ps||[]).length?(l.ps||[]).map((x,j)=>`<div class="row ${j===(l.ps||[]).length-1?'hi':''}"><b>${j+1}</b><span class="nm">${esc(pname(x.who))}</span><span class="v" style="${j===(l.ps||[]).length-1?'':'color:var(--sub)'}">${won(x.amt)} ${j===(l.ps||[]).length-1?'획득':'밀림'}</span></div>`).join(''):'<div class="note">아무도 안 눌렀어요</div>'}</div>`).join('')}
    ${done?`<div class="lab">최종 상금</div><div class="rows${Object.keys(tot).length>2?' two':''}">${rankRows(tot,won)||'<div class="note">아무도 못 가져갔어요</div>'}</div>`:''}</div>`}}
  if(g==='intro')h=`<div class="q c">시작 전에 꼭 확인해 주세요!</div><div class="intro">${INTRO.map((x,i)=>`<div class="ib"><b>${i+1}</b><div><div class="it">${esc(x[0])}</div><div class="id">${esc(x[1])}</div></div></div>`).join('')}</div>`;
- if(s.rules&&g==='drop'){const url=location.origin+location.pathname+(MOCK?'?mock':'');h=`<div class="q c">보너스 게임 · 하락 상금</div><div class="lobby dr"><div class="rows"><div class="qr" id="qr"></div><div class="note c">멋진 혁준이도 참가하려면 찍어 주세요</div></div><div class="rows"><ol class="rules">${RULES(s.drop).drop.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="lab">폰 버튼을 꾹 눌러 연결 확인</div><div class="tiles">${ids().map(k=>`<div class="tile${P[k].hold?' hold':''}${P[k].ok?' ok':''}${P[k].on===false?' off':''}"><span>${esc(P[k].name)}</span></div>`).join('')}</div></div></div>`}
+ if(s.rules&&g==='drop'){const url=joinURL();h=`<div class="q c">보너스 게임 · 하락 상금</div><div class="lobby dr"><div class="rows"><div class="qr" id="qr"></div><div class="note c">멋진 혁준이도 참가하려면 찍어 주세요</div></div><div class="rows"><ol class="rules">${RULES(s.drop).drop.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="lab">폰 버튼을 꾹 눌러 연결 확인</div><div class="tiles">${ids().map(k=>`<div class="tile${P[k].hold?' hold':''}${P[k].ok?' ok':''}${P[k].on===false?' off':''}"><span>${esc(P[k].name)}</span></div>`).join('')}</div></div></div>`}
  else if(s.rules&&RULES(s.drop)[g])h=`<div class="q c">${esc(GN[g])}</div><div class="note c" style="font-size:1.1rem">게임 방법</div><ol class="rules">${RULES(s.drop)[g].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="note c">설명이 끝나면 연습 한 판 (점수 없음)</div>`;
  const order=ids(),L=order.slice(0,5),R=order.slice(5);
  const inGame=ORDER.includes(g)||(g==='board'&&!s.awarded);const gbf=g==='board'?s.bf:g;
  const val=k=>{if(!inGame)return fs(s.score[k]);if(gbf==='speed'){const t=s.sp.team[k];return t===undefined?'-':`${['A','B'][t]}팀 ${gc((s.sp.res||[0,0])[t]+(s.sp.ph==='run'&&s.sp.turn===t?s.sp.got.length:0))}`}return gc((s.cnt||{})[k]||0)};
  const card=k=>`<div class="pc${P[k].on===false?' off':''}"><span class="pn">${esc(P[k].name)}</span><span class="ps${inGame?' gp':''}">${val(k)}</span></div>`;
  const fl=s.flash&&now()<s.flash.until?`<div class="flash">${esc(s.flash.t)}</div>`:'';
- $('#app').innerHTML=head+`<div class="dgrid"><aside class="side">${L.map(card).join('')}</aside><div class="stage">${h}</div><aside class="side">${R.map(card).join('')}</aside></div>${fl}`;if(s.rules&&g==='drop')drawQR(location.origin+location.pathname+(MOCK?'?mock':''));tickUI()}
+ $('#app').innerHTML=head+`<div class="dgrid"><aside class="side">${L.map(card).join('')}</aside><div class="stage">${h}</div><aside class="side">${R.map(card).join('')}</aside></div>${fl}`;if(s.rules&&g==='drop')drawQR(joinURL());tickUI()}
 function drawQR(url){const el=$('#qr');if(!el)return;try{if(window.qrcode){const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});return}}catch(e){}el.innerHTML='<div class="note c">QR을 불러오지 못했어요. 아래 주소로 접속해 주세요.</div>'}
 
 // ============ 사회자 폰 ============
@@ -623,10 +624,10 @@ function renderHost(){if(S){const ak=S.g==='board'?S.bf+(S.awarded?'1':'0'):'';i
  if(g==='mont'){const m=s.mont,lp=s.lp||{},np=lp.n||montPhotos().length,npp=lp.n?lp.ppl:new Set(montPhotos().map(x=>x.p)).size;
   if(m.ph==='setup'){const ch=(k,arr,lab)=>`<div class="chips">${arr.map((x,i)=>`<button class="${m[k]===x?'on':''}" data-c="mset" data-v='${JSON.stringify({[k]:x})}'>${esc(lab[i])}</button>`).join('')}</div>`;
    h=`<div class="q">몽타주 설정</div><div class="lab">얼굴</div>${ch('src',['gen','photo'],['자동 생성 얼굴',`사진 (${np}장 · ${npp}명)`])}${m.src==='gen'?`<div class="lab">난이도</div>${ch('diff',[0,1,2],['쉬움','보통','어려움'])}`:`<div class="lab">다시 나올 때</div>${ch('alt',[false,true],['같은 사진','같은 사람의 다른 사진'])}<div class="note">${lp.n?`한 사람이 최대 3번까지 나와요.${(lp.like||[]).length?` ${lp.like.join('·')} 사진이 처음 나오면 바로 다음에 닮은꼴이 한 번 나와요.`:''}${(lp.pose||[]).length>=2?` ${lp.pose.join('·')} 포즈 사진은 연달아 나와요.`:''}`:'사진은 큰 화면 표지의 "사진 폴더 불러오기"로 넣어요.'}</div>`}
-   <div class="lab">장수</div>${ch('len',[20,30,40],['20장','30장','40장'])}<div class="lab">속도</div>${ch('speed',[2,3,4,5],['2초','3초','4초','5초'])}
+   <div class="lab">장수</div>${ch('len',[20,25,30],['20장','25장','30장'])}<div class="lab">속도</div>${ch('speed',[2,3,4,5],['2초','3초','4초','5초'])}
    <div class="note">다시 나온 얼굴마다 가장 먼저 누른 사람 +1개, 처음 나온 얼굴에 누르면 -1개. 끝까지 진행돼요. 순위 1~3위 5·4·3포인트.</div><div class="ctrl">${B('mstart',s.prac?'연습 시작 (10장, 3초 뒤)':'1라운드 시작 (3초 뒤)','p','',m.src==='photo'&&np<10)}</div>${cntLine()}${endBtn}`}
   else if(m.ph==='run'){const it=m.seq[m.i];h=`<div class="meta"><span>${m.i+1}/${m.seq.length}</span><span>${it&&it.rep?'지금: 다시 나온 얼굴':'지금: 처음 나온 얼굴'}</span></div><div class="mframe">${slide(it)}</div>${cntLine()}<div class="ctrl">${B('mstop','중단','ln')}</div>`}
-  else h=`<div class="q">몽타주 ${s.prac?'연습 ':m.rd>=1?m.rd+'라운드 ':''}끝</div><div class="note">${m.rv?'큰 화면에 정답 풀이가 떠 있어요.':'큰 화면에 결과가 떠 있어요.'}</div>${cntLine()}<div class="ctrl">${B('mset',m.rv?(s.prac?'풀이 닫기':'순위 보기'):'정답 풀이 보기','ln',{rv:!m.rv})}${s.prac?B('mset','연습 한 번 더','ln',{ph:'setup'}):`${m.rd<3?B('mstart',`다음 라운드 (${m.rd+1}/3, 개수 이어서)`,'p',{keep:true}):''}${B('mset','처음부터 다시 (개수 0부터)','ln',{ph:'setup'})}`}</div>${s.prac?'':'<div class="note">20장씩 3라운드, 세 라운드 개수를 합쳐 순위를 매겨요.</div>'}${endBtn}`}
+  else h=`<div class="q">몽타주 ${s.prac?'연습 ':m.rd>=1?m.rd+'라운드 ':''}끝</div><div class="note">${m.rv?'큰 화면에 정답 풀이가 떠 있어요.':'큰 화면에 결과가 떠 있어요.'}</div>${cntLine()}<div class="ctrl">${B('mset',m.rv?(s.prac?'풀이 닫기':'순위 보기'):'정답 풀이 보기','ln',{rv:!m.rv})}${s.prac?B('mset','연습 한 번 더','ln',{ph:'setup'}):`${m.rd<3?B('mstart',`다음 라운드 (${m.rd+1}/3, 개수 이어서)`,'p',{keep:true}):''}${B('mset','처음부터 다시 (개수 0부터)','ln',{ph:'setup'})}`}</div>${s.prac?'':'<div class="note">25장씩 3라운드, 세 라운드 개수를 합쳐 순위를 매겨요.</div>'}${endBtn}`}
  if(g==='speed'){const sp=s.sp,tn=['A팀','B팀'];
   if(sp.ph==='setup'){const mem=ids().filter(k=>sp.team[k]===sp.turn);
    h=`<div class="q">팀 나누기</div><div class="rows">${ids().map(k=>`<div class="row"><span class="nm">${esc(pname(k))}</span><div class="chips">${[0,1].map(t=>`<button class="${sp.team[k]===t?'on':''}" data-c="spteam" data-v='${JSON.stringify({[k]:t})}'>${tn[t]}</button>`).join('')}</div></div>`).join('')}</div>

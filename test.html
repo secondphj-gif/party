@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>왁자1지껄 테스트 도우미</title>
+<style>
+body{margin:0;font-family:system-ui,"Malgun Gothic",sans-serif;background:#2340e0;color:#0f1430}
+.wrap{max-width:1500px;margin:0 auto;padding:18px}
+h1{color:#fff;margin:4px 0 14px;font-size:1.6rem}
+.card{background:#fff;border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+a.btn,button{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:1rem;cursor:pointer;text-decoration:none;background:#ff3d7f;color:#fff}
+a.btn.ln,button.ln{background:#e2e6f5;color:#0f1430}
+input{font-size:1rem;padding:9px 10px;border:2px solid #e2e6f5;border-radius:10px}
+.note{color:#5a6282;font-size:.92rem;margin:6px 0 0;line-height:1.5}
+code{background:#eef1fb;border-radius:6px;padding:1px 6px}
+#qr{width:170px}
+#qr svg{width:100%;height:auto;display:block}
+.grid{display:flex;flex-wrap:wrap;gap:10px}
+.ph{width:234px;height:470px;overflow:hidden;border-radius:16px;background:#111;position:relative}
+.ph iframe{width:390px;height:784px;border:0;transform:scale(.6);transform-origin:0 0;background:#2340e0}
+.ph span{position:absolute;right:6px;bottom:6px;background:#000a;color:#fff;font-size:.75rem;padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>왁자1지껄 테스트 도우미</h1>
+
+<div class="card">
+ <div class="row"><b>방 이름</b><input id="room" value="test" size="10"><span class="note" style="margin:0">테스트는 <code>test</code> 방에서 해요. 실제 파티 방(<code>party</code>)에는 기록이 안 남아요.</span></div>
+</div>
+
+<div class="card">
+ <b>1. 화면 열기</b>
+ <div class="row" style="margin-top:10px">
+  <a class="btn" id="lDisp" target="_blank">큰 화면 (TV)</a>
+  <a class="btn" id="lHost" target="_blank">사회자 화면</a>
+  <a class="btn ln" id="lPlay" target="_blank">참가자 화면</a>
+ </div>
+ <p class="note">큰 화면을 처음 열면 표지에서 <b>사진 폴더 불러오기</b> → <code>사진_게임용</code> 폴더 선택 → <b>화면 시작하기</b>.<br>사회자 화면은 폰으로 열어도 돼요(아래 QR 옆 주소에서 <code>?mode=host…</code>).</p>
+</div>
+
+<div class="card">
+ <b>2. 내 폰으로 참가</b>
+ <div class="row" style="margin-top:10px;align-items:flex-start">
+  <div id="qr"></div>
+  <div><p class="note" style="margin-top:0">폰 기본 카메라로 QR을 찍고 이름을 넣으면 들어가요.</p><p class="note" id="purl"></p><p class="note" id="hurl"></p></div>
+ </div>
+</div>
+
+<div class="card">
+ <b>3. 가상 참가자 (이 화면 안에서 폰 여러 대처럼)</b>
+ <div class="row" style="margin-top:10px">
+  <span>인원</span><input id="n" type="number" value="9" min="1" max="12" style="width:70px">
+  <span>이름</span><input id="names" value="민수,지영,철수,영희,수진,동훈,태호,은지,서연,준호,미나,현우" size="40">
+  <label><input type="checkbox" id="auto" checked> 자동 입장</label>
+  <button id="go">띄우기</button><button class="ln" id="clr">지우기</button>
+ </div>
+ <p class="note">각 칸이 폰 한 대예요. 칸 안에서 직접 누르고 입력할 수 있어요. 같은 이름으로 다시 띄우면 같은 사람으로 다시 들어가요.<br>테스트가 끝나면 사회자 화면 아래 <b>게임 바로 이동 · 기타 → 전체 초기화</b>.</p>
+ <div class="grid" id="grid" style="margin-top:12px"></div>
+</div>
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+const base=location.href.replace(/test\.html.*$/,'');
+const key=(window.CFG&&CFG.hostKey)||'1234';
+const $=s=>document.querySelector(s);
+const room=()=>($('#room').value||'test').replace(/[^\w-]/g,'')||'test';
+function links(){const r=encodeURIComponent(room());
+ const disp=`${base}?mode=display&key=${key}&room=${r}`,host=`${base}?mode=host&key=${key}&room=${r}`,play=`${base}?room=${r}`;
+ $('#lDisp').href=disp;$('#lHost').href=host;$('#lPlay').href=play;
+ $('#purl').innerHTML='참가자 주소: <code>'+play+'</code>';$('#hurl').innerHTML='사회자 주소: <code>'+host+'</code>';
+ try{const q=qrcode(0,'M');q.addData(play);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('#qr').textContent='QR 불러오기 실패'}}
+$('#room').addEventListener('input',links);links();
+function autojoin(fr,name){let t=0;const iv=setInterval(()=>{t++;try{const d=fr.contentDocument,nm=d&&d.querySelector('#nm'),b=d&&d.querySelector('[data-c=join]');
+ if(nm&&b){nm.value=name;nm.dispatchEvent(new Event('input',{bubbles:true}));b.click();clearInterval(iv)}
+ else if(d&&d.querySelector('.top .logo'))clearInterval(iv)}catch(e){}if(t>40)clearInterval(iv)},250)}
+$('#go').onclick=()=>{const n=Math.max(1,Math.min(12,+$('#n').value||9)),names=$('#names').value.split(',').map(x=>x.trim()).filter(Boolean),g=$('#grid');g.innerHTML='';
+ for(let i=0;i<n;i++){const name=names[i]||('가상'+(i+1)),box=document.createElement('div');box.className='ph';
+  const fr=document.createElement('iframe');fr.src=`${base}?room=${encodeURIComponent(room())}&slot=v${i+1}`;box.appendChild(fr);
+  const tag=document.createElement('span');tag.textContent=name;box.appendChild(tag);g.appendChild(box);
+  if($('#auto').checked)fr.addEventListener('load',()=>autojoin(fr,name),{once:true})}};
+$('#clr').onclick=()=>{$('#grid').innerHTML=''};
+</script>
+</body>
+</html>
